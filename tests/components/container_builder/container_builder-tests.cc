@@ -63,21 +63,48 @@ public:
 
 GSC_MODULE_REGISTER(nested_router_order_probe);
 
-class socket_redirect_cycle_detector : public gs::container_builder
+class socket_redirect_checker : public gs::container_builder
 {
 public:
-    using gs::container_builder::get_socket_redirect_cycle;
+    using gs::container_builder::get_shared_socket_redirects;
 };
 
-TEST(container_builder, detects_socket_redirect_cycles)
+TEST(container_builder, detects_socket_aliases_that_name_the_same_socket)
 {
-    EXPECT_EQ(socket_redirect_cycle_detector::get_socket_redirect_cycle(
-                  { { "first_hop", "second_hop" }, { "second_hop", "first_hop" } }),
-              "first_hop -> second_hop -> first_hop");
-    EXPECT_EQ(socket_redirect_cycle_detector::get_socket_redirect_cycle(
-                  { { "first_hop", "second_hop" }, { "second_hop", "router.target_socket" } }),
-              "");
+    using paths = std::vector<std::string>;
+
+    EXPECT_EQ(socket_redirect_checker::get_shared_socket_redirects({}), paths{});
+
+    // aliases that name different sockets
+    EXPECT_EQ(socket_redirect_checker::get_shared_socket_redirects(
+                  { { "first", "router.target_socket" }, { "second", "memory.target_socket" } }),
+              paths{});
+
+    // only the same socket is the same socket, not one below the other or one that starts the same
+    EXPECT_EQ(socket_redirect_checker::get_shared_socket_redirects({ { "first", "router.target_socket" },
+                                                                     { "second", "router.target_socket.extra" },
+                                                                     { "third", "router.target_socket_2" } }),
+              paths{});
+
+    EXPECT_EQ(socket_redirect_checker::get_shared_socket_redirects(
+                  { { "first", "router.target_socket" }, { "second", "router.target_socket" } }),
+              paths{ "first, second -> router.target_socket" });
+
+    // every alias after the first (by name) is reported against the first one
+    EXPECT_EQ(socket_redirect_checker::get_shared_socket_redirects({ { "c", "router.target_socket" },
+                                                                     { "a", "router.target_socket" },
+                                                                     { "b", "router.target_socket" },
+                                                                     { "other", "memory.target_socket" } }),
+              (paths{ "a, b -> router.target_socket", "a, c -> router.target_socket" }));
+
+    // several sockets that are named twice
+    EXPECT_EQ(socket_redirect_checker::get_shared_socket_redirects({ { "a", "router.target_socket" },
+                                                                     { "b", "memory.target_socket" },
+                                                                     { "c", "memory.target_socket" },
+                                                                     { "d", "router.target_socket" } }),
+              (paths{ "b, c -> memory.target_socket", "a, d -> router.target_socket" }));
 }
+
 ContainerBuilderTestBench::ContainerBuilderTestBench(const sc_core::sc_module_name& n): TestBench(n)
 {
     m_reuse_platform = std::make_unique<reuse_platform>("reuse_platform");
@@ -107,22 +134,18 @@ TEST_BENCH(ContainerBuilderTestBench, AllTests)
         sc_core::sc_find_object("AllTests.platform.container1.nested_container.initiator_nested"));
     ASSERT_TRUE(initiator_nested != nullptr) << "Failed to find nested initiator";
 
-    InitiatorTester* chain_initiator = dynamic_cast<InitiatorTester*>(
-        sc_core::sc_find_object("AllTests.platform.chain_initiator"));
-    ASSERT_TRUE(chain_initiator != nullptr) << "Failed to find chained-alias initiator";
+    InitiatorTester* exported_initiator = dynamic_cast<InitiatorTester*>(
+        sc_core::sc_find_object("AllTests.platform.exported_initiator"));
+    ASSERT_TRUE(exported_initiator != nullptr) << "Failed to find exported-alias initiator";
 
-    InitiatorTester* fan_in_initiator = dynamic_cast<InitiatorTester*>(
-        sc_core::sc_find_object("AllTests.platform.fan_in_initiator"));
-    ASSERT_TRUE(fan_in_initiator != nullptr) << "Failed to find fan-in-alias initiator";
-
-    InitiatorTester* reverse_chain_initiator = dynamic_cast<InitiatorTester*>(
-        sc_core::sc_find_object("AllTests.platform.reverse_chain_initiator"));
-    ASSERT_TRUE(reverse_chain_initiator != nullptr) << "Failed to find reverse chained-alias initiator";
+    InitiatorTester* nested_alias_initiator = dynamic_cast<InitiatorTester*>(
+        sc_core::sc_find_object("AllTests.platform.nested_alias_initiator"));
+    ASSERT_TRUE(nested_alias_initiator != nullptr) << "Failed to find nested-alias initiator";
 
     uint32_t write_data, read_data;
     tlm::tlm_response_status status;
 
-    for (const auto& source : { "first", "second", "third" }) {
+    for (const auto& source : { "first", "second" }) {
         const std::string source_path = std::string("AllTests.platform.alias_binding.") + source;
         auto* alias_initiator = dynamic_cast<InitiatorTester*>(sc_core::sc_find_object(source_path.c_str()));
         ASSERT_NE(alias_initiator, nullptr);
@@ -134,6 +157,26 @@ TEST_BENCH(ContainerBuilderTestBench, AllTests)
         ASSERT_EQ(alias_initiator->do_read<uint32_t>(0, read_data), tlm::TLM_OK_RESPONSE);
         EXPECT_EQ(read_data, write_data);
     }
+
+    // Both initiators of the bind list reach the memory behind the router
+    const std::string compound_path = "AllTests.platform.compound_binding";
+    auto* compound_first = dynamic_cast<InitiatorTester*>(sc_core::sc_find_object((compound_path + ".first").c_str()));
+    auto* compound_second = dynamic_cast<InitiatorTester*>(
+        sc_core::sc_find_object((compound_path + ".second").c_str()));
+    ASSERT_NE(compound_first, nullptr);
+    ASSERT_NE(compound_second, nullptr);
+    const std::string compound_bind = gs::cci_get<std::string>(m_platform->m_broker,
+                                                               compound_path + ".router.target_socket.bind");
+    EXPECT_EQ(compound_bind.find("first_source"), std::string::npos) << compound_bind;
+    EXPECT_EQ(compound_bind.find("second_source"), std::string::npos) << compound_bind;
+    EXPECT_NE(compound_bind.find(compound_path + ".first.initiator_socket"), std::string::npos) << compound_bind;
+    EXPECT_NE(compound_bind.find(compound_path + ".second.initiator_socket"), std::string::npos) << compound_bind;
+
+    write_data = 0x0BADF00D;
+    ASSERT_EQ(compound_first->do_write<uint32_t>(0xE0000000, write_data), tlm::TLM_OK_RESPONSE);
+    read_data = 0;
+    ASSERT_EQ(compound_second->do_read<uint32_t>(0xE0000000, read_data), tlm::TLM_OK_RESPONSE);
+    EXPECT_EQ(read_data, write_data);
 
     write_data = 0xDEADBEEF;
     status = initiator->do_write<uint32_t>(0x10000000, write_data);
@@ -217,31 +260,46 @@ TEST_BENCH(ContainerBuilderTestBench, AllTests)
     ASSERT_EQ(read_data, write_data) << "Memory1 second read/write mismatch";
 
     write_data = 0x13579BDF;
-    status = chain_initiator->do_write<uint32_t>(0x90000000, write_data);
-    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Write through chained alias failed";
+    status = exported_initiator->do_write<uint32_t>(0x90000000, write_data);
+    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Write through exported alias failed";
 
     read_data = 0;
-    status = chain_initiator->do_read<uint32_t>(0x90000000, read_data);
-    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Read through chained alias failed";
-    ASSERT_EQ(read_data, write_data) << "Chained alias read/write mismatch";
+    status = exported_initiator->do_read<uint32_t>(0x90000000, read_data);
+    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Read through exported alias failed";
+    ASSERT_EQ(read_data, write_data) << "Exported alias read/write mismatch";
 
+    // the alias of the container names an alias of the nested container_builder, which names the router
     write_data = 0x2468ACE0;
-    status = fan_in_initiator->do_write<uint32_t>(0xB0000000, write_data);
-    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Write through fan-in alias failed";
+    status = nested_alias_initiator->do_write<uint32_t>(0x70000000, write_data);
+    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Write through nested alias failed";
 
     read_data = 0;
-    status = fan_in_initiator->do_read<uint32_t>(0xB0000000, read_data);
-    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Read through fan-in alias failed";
-    ASSERT_EQ(read_data, write_data) << "Fan-in alias read/write mismatch";
+    status = nested_alias_initiator->do_read<uint32_t>(0x70000000, read_data);
+    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Read through nested alias failed";
+    ASSERT_EQ(read_data, write_data) << "Nested alias read/write mismatch";
 
-    write_data = 0x11223344;
-    status = reverse_chain_initiator->do_write<uint32_t>(0xD0000000, write_data);
-    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Write through reverse chained alias failed";
+    // What is set on the aliases of the outer container_builder is forwarded twice, to the router of the inner one:
+    // the address and size of the target alias ...
+    const std::string nested_router = "AllTests.platform.nested_alias.inner.router";
+    ASSERT_EQ(gs::cci_get<uint64_t>(m_platform->m_broker, nested_router + ".target_socket.address"), 0xA0000000);
+    ASSERT_EQ(gs::cci_get<uint64_t>(m_platform->m_broker, nested_router + ".target_socket.size"), 0x2000);
+
+    // ... and the bind of the initiator alias, which connects the inner container_builder to memory1 of the platform
+    ASSERT_EQ(gs::cci_get<std::string>(m_platform->m_broker, nested_router + ".initiator_socket.bind"),
+              "&AllTests.platform.router_main.target_socket");
+
+    InitiatorTester* nested_inner_initiator = dynamic_cast<InitiatorTester*>(
+        sc_core::sc_find_object("AllTests.platform.nested_alias.inner.initiator2"));
+    ASSERT_TRUE(nested_inner_initiator != nullptr) << "Failed to find initiator of the inner container_builder";
+
+    write_data = 0x0F1E2D3C;
+    status = nested_inner_initiator->do_write<uint32_t>(0x10000100, write_data);
+    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Write from the inner container_builder to memory1 failed";
 
     read_data = 0;
-    status = reverse_chain_initiator->do_read<uint32_t>(0xD0000000, read_data);
-    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Read through reverse chained alias failed";
-    ASSERT_EQ(read_data, write_data) << "Reverse chained alias read/write mismatch";
+    status = initiator->do_read<uint32_t>(0x10000100, read_data);
+    ASSERT_EQ(status, tlm::TLM_OK_RESPONSE) << "Read of memory1 failed";
+    ASSERT_EQ(read_data, write_data) << "The inner container_builder did not reach memory1";
 
     sc_core::sc_object* container1_obj = sc_core::sc_find_object("AllTests.platform.container1");
     ASSERT_TRUE(container1_obj != nullptr) << "container1 not found";
@@ -261,28 +319,21 @@ TEST_BENCH(ContainerBuilderTestBench, AllTests)
     sc_core::sc_object* memory_x = sc_core::sc_find_object("AllTests.platform.container2.memory_x");
     ASSERT_TRUE(memory_x != nullptr) << "container2.memory_x not created from config";
     sc_core::sc_object* memory_z = sc_core::sc_find_object("AllTests.platform.container3.memory_z");
-    ASSERT_TRUE(memory_z != nullptr) << "container3.memory_z not created from chained alias config";
+    ASSERT_TRUE(memory_z != nullptr) << "container3.memory_z not created from exported alias config";
 
-    const std::string chain_address = "AllTests.platform.container3.router.target_socket.address";
-    const std::string chain_size = "AllTests.platform.container3.router.target_socket.size";
-    const std::string chain_bind = "AllTests.platform.chain_initiator.initiator_socket.bind";
-    ASSERT_TRUE(m_platform->m_broker.has_preset_value(chain_address)) << "chained alias address was not forwarded";
-    ASSERT_TRUE(m_platform->m_broker.has_preset_value(chain_size)) << "chained alias size was not forwarded";
-    ASSERT_EQ(gs::cci_get<uint64_t>(m_platform->m_broker, chain_address), 0x90000000);
-    ASSERT_EQ(gs::cci_get<uint64_t>(m_platform->m_broker, chain_size), 0x1000);
-    ASSERT_EQ(gs::cci_get<std::string>(m_platform->m_broker, chain_bind),
+    const std::string exported_address = "AllTests.platform.container3.router.target_socket.address";
+    const std::string exported_size = "AllTests.platform.container3.router.target_socket.size";
+    const std::string exported_bind = "AllTests.platform.exported_initiator.initiator_socket.bind";
+    ASSERT_TRUE(m_platform->m_broker.has_preset_value(exported_address)) << "alias address was not forwarded";
+    ASSERT_TRUE(m_platform->m_broker.has_preset_value(exported_size)) << "alias size was not forwarded";
+    ASSERT_EQ(gs::cci_get<uint64_t>(m_platform->m_broker, exported_address), 0x90000000);
+    ASSERT_EQ(gs::cci_get<uint64_t>(m_platform->m_broker, exported_size), 0x1000);
+    ASSERT_EQ(gs::cci_get<std::string>(m_platform->m_broker, exported_bind),
               "&AllTests.platform.container3.router.target_socket");
 
-    const std::string fan_in_address = "AllTests.platform.container4.router.target_socket.address";
-    const std::string fan_in_size = "AllTests.platform.container4.router.target_socket.size";
-    ASSERT_EQ(gs::cci_get<uint64_t>(m_platform->m_broker, fan_in_address), 0xB0000000);
-    ASSERT_EQ(gs::cci_get<uint64_t>(m_platform->m_broker, fan_in_size), 0x2000);
-    ASSERT_EQ(
-        gs::cci_get<std::string>(m_platform->m_broker, "AllTests.platform.fan_in_initiator.initiator_socket.bind"),
-        "&AllTests.platform.container4.router.target_socket");
     ASSERT_EQ(gs::cci_get<std::string>(m_platform->m_broker,
-                                       "AllTests.platform.reverse_chain_initiator.initiator_socket.bind"),
-              "&AllTests.platform.container5.router.target_socket");
+                                       "AllTests.platform.nested_alias_initiator.initiator_socket.bind"),
+              "&AllTests.platform.nested_alias.inner.router.target_socket");
     for (unsigned int i = 1; i <= 16; ++i) {
         const std::string suffix = i < 10 ? "0" + std::to_string(i) : std::to_string(i);
         auto* order_probe = dynamic_cast<router_order_probe*>(

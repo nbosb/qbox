@@ -6,48 +6,58 @@
 #ifndef _GREENSOCS_BASE_COMPONENTS_CONTAINER_BUILDER_H
 #define _GREENSOCS_BASE_COMPONENTS_CONTAINER_BUILDER_H
 
-#include <systemc>
-#include <tlm>
-#include <tlm_utils/peq_with_get.h>
 #include <cci_configuration>
-#include <cciutils.h>
-#include <scp/report.h>
-#include <module_factory_registery.h>
-#include <ports/target-signal-socket.h>
-#include <ports/initiator-signal-socket.h>
 #include <module_factory_container.h>
-#include <string>
+#include <module_factory_registery.h>
+#include <scp/report.h>
+
 #include <map>
+#include <optional>
+#include <string>
+#include <utility>
 #include <vector>
-#include <memory>
 
 namespace gs {
+
+/**
+ * @brief A Container whose children are described by a configuration table.
+ *
+ * Everything below `<name>.config` is applied as if it was written directly below `<name>`, so one table can be
+ * defined once and instantiated several times:
+ *
+ *   c1 = { moduletype = "container_builder"; config = my_table; }
+ *   c2 = { moduletype = "container_builder"; config = my_table; }
+ *
+ * The sockets of the container are the aliases listed under `<name>.config.sockets`: an entry
+ * `sockets.target_socket = "&router.target_socket"` makes `<name>.target_socket` stand for the socket
+ * `<name>.router.target_socket`. Binds that name an alias are redirected to the socket behind it, and so are the
+ * parameters (address, size, ...) that are set on the alias.
+ *
+ * An alias must name a socket below one of the children of the container (this may be an alias of a child that is a
+ * container_builder itself). An alias that names anything else, such as another alias of the same container, is handled
+ * like an alias of a socket that does not exist. Two aliases should not name the same socket: a warning is reported,
+ * and what is set on both is applied in no particular order.
+ */
 class container_builder : public gs::ModuleFactory::ContainerDeferModulesConstruct
 {
 public:
     container_builder(sc_core::sc_module_name _name);
-    ~container_builder() = default;
+    ~container_builder() override = default;
 
 protected:
-    void dispatch(const std::string& _name);
-    void redirect_socket_params(const std::string& _name);
-    static std::string get_socket_redirect_cycle(const std::map<std::string, std::string>& socket_redirects);
-    std::string replace_all(std::string str, const std::string& from, const std::string& to);
+    static std::vector<std::string> get_shared_socket_redirects(
+        const std::map<std::string, std::string>& socket_redirects);
 
-    template <class T>
-    void cci_set(std::string n, T value)
-    {
-        auto handle = m_broker.get_param_handle(n);
-        if (handle.is_valid())
-            handle.set_cci_value(cci::cci_value(value));
-        else if (!m_broker.has_preset_value(n)) {
-            m_broker.set_preset_cci_value(n, cci::cci_value(value));
-        } else {
-            SCP_FATAL(())("Trying to re-set a value? {}", n);
-        }
-    }
+private:
+    using cci_name_value = std::pair<std::string, cci::cci_value>;
 
-    // Socket redirection map: alias_name -> internal_path
+    void import_config_table();
+    void redirect_socket_params();
+    void redirect_bind_params(std::vector<cci_name_value>& params);
+    void forward_alias_params(const std::vector<cci_name_value>& params);
+    std::optional<std::string> alias_of(const std::string& param_name) const;
+
+    // alias name -> path of the socket it stands for (relative to this container)
     std::map<std::string, std::string> m_socket_redirects;
 };
 } // namespace gs
