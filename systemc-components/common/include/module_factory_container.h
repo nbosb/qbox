@@ -43,6 +43,30 @@
 namespace gs {
 namespace ModuleFactory {
 
+/**
+ * @brief Split a bind value into its entries: its ';' separated parts, without the whitespace around them.
+ *
+ * Parts without any characters (as in "a;;b", or after the last ';' of "a;") are left out, so every entry has at least
+ * one character.
+ *
+ * @param value The value of a `bind` parameter, such as "&a.socket; &b.socket"
+ * @return The entries, in order
+ */
+inline std::vector<std::string> split(const std::string& value)
+{
+    static const char* const whitespace = " \t\n\r";
+    std::vector<std::string> entries;
+    for (size_t pos = 0; pos < value.size();) {
+        const size_t end = std::min(value.find(';', pos), value.size());
+        const size_t first = value.find_first_not_of(whitespace, pos);
+        if (first < end) {
+            entries.push_back(value.substr(first, value.find_last_not_of(whitespace, end - 1) + 1 - first));
+        }
+        pos = end + 1;
+    }
+    return entries;
+}
+
 class ContainerBase : public virtual sc_core::sc_module,
                       public transaction_forwarder_if<CONTAINER>,
                       public container_module
@@ -557,22 +581,9 @@ public:
 
                 for (const auto& param : child_params) {
                     if (param.second.is_string()) {
-                        std::string bind_value = param.second.get_string();
                         // Handle semicolon-separated bind strings
-                        size_t pos = 0;
-                        while (pos < bind_value.length()) {
-                            size_t end = bind_value.find(';', pos);
-                            if (end == std::string::npos) end = bind_value.length();
-
-                            std::string single_bind = bind_value.substr(pos, end - pos);
-                            // Trim whitespace
-                            size_t start = single_bind.find_first_not_of(" \t\n\r");
-                            if (start != std::string::npos) {
-                                size_t finish = single_bind.find_last_not_of(" \t\n\r");
-                                single_bind = single_bind.substr(start, finish - start + 1);
-                            }
-
-                            if (single_bind.length() > 0 && single_bind[0] == '&') {
+                        for (const std::string& single_bind : split(param.second.get_string())) {
+                            if (single_bind[0] == '&') {
                                 std::string ref_path = single_bind.substr(1);
 
                                 // Make absolute if relative
@@ -588,8 +599,6 @@ public:
                                     computed_deps.insert(ref_path);
                                 }
                             }
-
-                            pos = (end == bind_value.length()) ? end : end + 1;
                         }
                     }
                 }
@@ -608,22 +617,9 @@ public:
 
         for (const auto& param : container_params) {
             if (param.second.is_string()) {
-                std::string bind_value = param.second.get_string();
                 // Handle semicolon-separated bind strings
-                size_t pos = 0;
-                while (pos < bind_value.length()) {
-                    size_t end = bind_value.find(';', pos);
-                    if (end == std::string::npos) end = bind_value.length();
-
-                    std::string single_bind = bind_value.substr(pos, end - pos);
-                    // Trim whitespace
-                    size_t start = single_bind.find_first_not_of(" \t\n\r");
-                    if (start != std::string::npos) {
-                        size_t finish = single_bind.find_last_not_of(" \t\n\r");
-                        single_bind = single_bind.substr(start, finish - start + 1);
-                    }
-
-                    if (single_bind.length() > 0 && single_bind[0] == '&') {
+                for (const std::string& single_bind : split(param.second.get_string())) {
+                    if (single_bind[0] == '&') {
                         std::string ref_path = single_bind.substr(1);
 
                         // Make absolute if relative
@@ -639,8 +635,6 @@ public:
                             computed_deps.insert(ref_path);
                         }
                     }
-
-                    pos = (end == bind_value.length()) ? end : end + 1;
                 }
             }
         }
@@ -1227,24 +1221,6 @@ private:
         }
     }
 
-    std::vector<std::string> parse_order_str(const std::string& reset_order)
-    {
-        std::vector<std::string> ret;
-        if (reset_order.empty()) {
-            return ret;
-        }
-        std::string reset_order_tr = reset_order;
-        reset_order_tr.erase(
-            std::remove_if(reset_order_tr.begin(), reset_order_tr.end(), [](char c) { return std::isspace(c); }),
-            reset_order_tr.end());
-        size_t sig_count = std::count_if(reset_order_tr.begin(), reset_order_tr.end(), [](char c) { return c == ';'; });
-        ret.resize(sig_count + 1);
-        const std::regex separator(R"(;)");
-        std::copy(std::sregex_token_iterator(reset_order_tr.begin(), reset_order_tr.end(), separator, -1),
-                  std::sregex_token_iterator(), ret.begin());
-        return ret;
-    }
-
     void do_binding(sc_core::sc_module* module_obj, const std::string& initiator_name, const std::string& target_name)
     {
         sc_core::sc_object* i_obj = nullptr;
@@ -1267,7 +1243,7 @@ private:
                     const std::string& initiator_name)
     {
         if (!target_order_str.empty()) {
-            std::vector<std::string> target_vec = parse_order_str(target_order_str);
+            std::vector<std::string> target_vec = split(target_order_str);
             for (const auto& target : target_vec) {
                 std::string target_name = target;
                 if (target_name.at(0) != '&') continue;
