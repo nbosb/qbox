@@ -7,80 +7,114 @@
 #ifndef GREENSOCS_MODULE_FACTORY_REG_H
 #define GREENSOCS_MODULE_FACTORY_REG_H
 
-#define CCI_GS_MF_NAME "__GS.ModuleFactory."
-
 #include <cciutils.h>
-
-/**
- * @brief Helper macro to register an sc_module constructor, complete with its (typed) arguments
- *
- */
+#include <functional>
+#include <string>
+#include <tuple>
+#include <type_traits>
+#include <unordered_map>
+#include <utility>
 
 namespace gs {
+
+/**
+ * @brief Constructor of a registered sc_module type
+ * The FactoryMaker carries the type information into the constructor functor, which extracts the (typed) constructor
+ * arguments from a CCI value list.
+ */
+class module_constructor : public std::function<sc_core::sc_module*(sc_core::sc_module_name, cci::cci_value_list)>
+{
+    using std::function<sc_core::sc_module*(sc_core::sc_module_name, cci::cci_value_list)>::function;
+
+    /* local 'apply' helper */
+    template <typename _T, typename... U, size_t... I>
+    static _T* new_t(sc_core::sc_module_name name, std::tuple<U...> tuple, std::index_sequence<I...>)
+    {
+        (void)tuple; // mark tupal as used for older compilers.
+        return new _T(name, std::get<I>(tuple)...);
+    }
+
+    template <typename... U>
+    static std::tuple<U...> convert_arguments(sc_core::sc_module_name name, cci::cci_value_list values)
+    {
+        int n = 0;
+        try {
+            return { values[n++].get<U>()... };
+        } catch (...) {
+            SC_REPORT_ERROR("GS CCI UTILS", ("CCI argument types dont match for module " + std::string(name)).c_str());
+            throw;
+        }
+    }
+
+    bool m_is_container = false;
+
+public:
+    /**
+     * @brief The FactoryMaker carries the type information into the constructor functor.
+     *
+     * @tparam Templated over T(U..)
+     */
+    template <typename T, typename... U>
+    class FactoryMaker
+    {
+    };
+
+    bool is_container() const { return m_is_container; }
+
+    /**
+     * @brief Construct a new module constructor
+     * If the cci params can not be converted to the correct types (or the
+     * number of params is incorrect), the constructor generates errors.
+     * @tparam templated over T(U..)
+     */
+    template <typename _T, typename... U>
+    module_constructor(FactoryMaker<_T, U...>)
+        : std::function<sc_core::sc_module*(sc_core::sc_module_name name, cci::cci_value_list v)>(
+              [](sc_core::sc_module_name name, cci::cci_value_list v) -> sc_core::sc_module* {
+                  if (sizeof...(U) != v.size()) {
+                      SC_REPORT_ERROR("GS CCI UTILS",
+                                      ("Wrong number of CCI arguments for module " + std::string(name)).c_str());
+                      return nullptr;
+                  }
+                  auto tuple = convert_arguments<U...>(name, std::move(v));
+                  auto is = std::make_index_sequence<sizeof...(U)>{};
+                  return new_t<_T, U...>(name, std::move(tuple), is);
+              })
+    {
+        m_is_container = std::is_base_of_v<container_module, _T>;
+    }
+};
+
 namespace ModuleFactory {
-std::vector<std::function<cci::cci_param<gs::cci_constructor_vl>*()>>* GetAvailableModuleList();
+
+std::unordered_map<std::string, gs::module_constructor>& GetStaticModuleRegistry();
 
 struct ModuleRegistrationWrapper {
-    ModuleRegistrationWrapper(std::function<cci::cci_param<gs::cci_constructor_vl>*()> fn)
+    ModuleRegistrationWrapper(const std::string& type, gs::module_constructor fac)
     {
-        auto mods = gs::ModuleFactory::GetAvailableModuleList();
-        mods->push_back(fn);
+        GetStaticModuleRegistry().emplace(type, std::move(fac));
     }
 };
+
+inline bool find_module_factory(const std::string& moduletype, gs::module_constructor& fac)
+{
+    const auto& registry = GetStaticModuleRegistry();
+    auto it = registry.find(moduletype);
+    if (it == registry.end()) {
+        return false;
+    }
+    fac = it->second;
+    return true;
+}
 } // namespace ModuleFactory
 } // namespace gs
-/**
- * @brief CCI value converted
- * notice that NO conversion is provided.
- *
- */
-template <>
-struct cci::cci_value_converter<gs::cci_constructor_vl> {
-    typedef gs::cci_constructor_vl type;
-    static bool pack(cci::cci_value::reference dst, type const& src)
-    {
-        dst.set_string(src.type);
-        return true;
-    }
-    static bool unpack(type& dst, cci::cci_value::const_reference src)
-    {
-        if (!src.is_string()) {
-            return false;
-        }
-        std::string moduletype;
-        if (!src.try_get(moduletype)) {
-            return false;
-        }
-        cci::cci_param_typed_handle<gs::cci_constructor_vl> m_fac(
-            cci::cci_get_broker().get_param_handle(CCI_GS_MF_NAME + moduletype));
-        if (!m_fac.is_valid()) {
-            return false;
-        }
-        dst = *m_fac;
 
-        return true;
-    }
-};
-#define GSC_MODULE_REGISTER(__NAME__, ...)                                                                             \
-    struct GS_MODULEFACTORY_moduleReg_##__NAME__ {                                                                     \
-        static gs::ModuleFactory::ModuleRegistrationWrapper& get()                                                     \
-        {                                                                                                              \
-            static gs::ModuleFactory::ModuleRegistrationWrapper inst([]() -> cci::cci_param<gs::cci_constructor_vl>* { \
-                return new cci::cci_param<gs::cci_constructor_vl>(                                                     \
-                    CCI_GS_MF_NAME #__NAME__,                                                                          \
-                    gs::cci_constructor_vl::FactoryMaker<__NAME__, ##__VA_ARGS__>(#__NAME__), "default constructor",   \
-                    cci::CCI_ABSOLUTE_NAME);                                                                           \
-            });                                                                                                        \
-            return inst;                                                                                               \
-        }                                                                                                              \
-    };                                                                                                                 \
-    static struct gs::ModuleFactory::ModuleRegistrationWrapper&                                                        \
-        GS_MODULEFACTORY_moduleReg_inst_##__NAME__ = GS_MODULEFACTORY_moduleReg_##__NAME__::get()
+#define GSC_MODULE_REGISTER(__NAME__, ...)                                                          \
+    static gs::ModuleFactory::ModuleRegistrationWrapper GS_MODULEFACTORY_moduleReg_inst_##__NAME__( \
+        #__NAME__, gs::module_constructor(gs::module_constructor::FactoryMaker<__NAME__, ##__VA_ARGS__>()))
 
-// This will create a memory leak to all the constructors parameters behond the lifetime of the dynamic library
-#define GSC_MODULE_REGISTER_C(__NAME__, ...)                                                                     \
-    cci::cci_param<gs::cci_constructor_vl>* module_construct_param##__NAME__ = new cci::cci_param<gs::cci_constructor_vl>( \
-        CCI_GS_MF_NAME #__NAME__, gs::cci_constructor_vl::FactoryMaker<__NAME__, ##__VA_ARGS__>(#__NAME__),      \
-        "default constructor", cci::CCI_ABSOLUTE_NAME)
+#define GSC_MODULE_REGISTER_C(__NAME__, ...)      \
+    gs::ModuleFactory::ModuleRegistrationWrapper( \
+        #__NAME__, gs::module_constructor(gs::module_constructor::FactoryMaker<__NAME__, ##__VA_ARGS__>()))
 
 #endif

@@ -28,6 +28,7 @@ public:
 public:
     std::unique_ptr<Container> m_platform;
     std::unique_ptr<ContainerDeferModulesConstruct> m_reuse_platform;
+    std::unique_ptr<ContainerDeferModulesConstruct> m_dylib_override_probe;
 };
 
 #endif

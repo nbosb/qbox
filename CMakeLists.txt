@@ -285,6 +285,7 @@ set(systemc_srcs
     systemc-components/common/src/uutils.cc
     systemc-components/common/src/memory_services.cc
     systemc-components/common/src/module_factory_container.cc
+    systemc-components/common/src/module_factory_registery.cc
     systemc-components/common/src/zip_loader.cc
     systemc-components/common/src/dtb_loader.cc
     systemc-components/common/src/reg_model_maker.cc

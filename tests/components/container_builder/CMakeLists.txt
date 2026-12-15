@@ -6,3 +6,6 @@ macro(gs_add_test test)
 endmacro()
 
 gs_add_test(container_builder-tests)
+
+# loaded at runtime through dylib_path, so it is not linked but has to be built
+add_dependencies(container_builder-tests uart-pl011)

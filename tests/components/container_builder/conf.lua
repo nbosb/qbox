@@ -187,6 +187,13 @@ alias_binding_config = {
 };
 
 AllTests = {
+    -- the class is called Pl011 but it lives in uart-pl011.so: dylib_path has to win over moduletype for the library
+    dylib_override_probe = {
+        child = {
+            moduletype = "Pl011";
+            dylib_path = "uart-pl011";
+        };
+    };
     reuse_platform = {
         existing = {
             moduletype = "UnregisteredModule";

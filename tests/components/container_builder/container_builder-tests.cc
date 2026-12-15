@@ -78,10 +78,28 @@ TEST(container_builder, detects_socket_redirect_cycles)
                   { { "first_hop", "second_hop" }, { "second_hop", "router.target_socket" } }),
               "");
 }
+/*
+ * GSC_MODULE_REGISTER fills a static registry, so the factories exist before any container is constructed (this test
+ * runs before the test benches, which construct the containers).
+ */
+TEST(container_builder, static_module_factories_are_available_without_a_container)
+{
+    gs::module_constructor fac;
+
+    ASSERT_TRUE(gs::ModuleFactory::find_module_factory("router_order_probe", fac));
+    EXPECT_FALSE(fac.is_container());
+
+    ASSERT_TRUE(gs::ModuleFactory::find_module_factory("ContainerDeferModulesConstruct", fac));
+    EXPECT_TRUE(fac.is_container());
+
+    EXPECT_FALSE(gs::ModuleFactory::find_module_factory("NoSuchModule", fac));
+}
+
 ContainerBuilderTestBench::ContainerBuilderTestBench(const sc_core::sc_module_name& n): TestBench(n)
 {
     m_reuse_platform = std::make_unique<reuse_platform>("reuse_platform");
     m_platform = std::make_unique<Container>("platform");
+    m_dylib_override_probe = std::make_unique<ContainerDeferModulesConstruct>("dylib_override_probe");
 }
 
 TEST_BENCH(ContainerBuilderTestBench, AllTests)
@@ -89,8 +107,21 @@ TEST_BENCH(ContainerBuilderTestBench, AllTests)
     ASSERT_TRUE(m_platform != nullptr) << "Failed to create platform";
     EXPECT_FALSE(m_reuse_platform->is_container_type("existing"));
     EXPECT_TRUE(m_reuse_platform->is_container_type("existing_container"));
-    EXPECT_FALSE(m_reuse_platform->m_broker.get_param_handle("__GS.ModuleFactory.UnregisteredModule").is_valid());
-    EXPECT_FALSE(m_reuse_platform->m_broker.get_param_handle("__GS.ModuleFactory.UnregisteredContainer").is_valid());
+
+    gs::module_constructor fac;
+    EXPECT_FALSE(gs::ModuleFactory::find_module_factory("UnregisteredModule", fac));
+    EXPECT_FALSE(gs::ModuleFactory::find_module_factory("UnregisteredContainer", fac));
+
+    /*
+     * Pl011 is registered by uart-pl011.so and there is no Pl011.so, so the type only becomes available if the library
+     * is taken from dylib_path and not from moduletype. The test links against neither, nobody else loads the library.
+     */
+    EXPECT_FALSE(gs::ModuleFactory::find_module_factory("Pl011", fac));
+    EXPECT_FALSE(m_dylib_override_probe->is_container_type("child"));
+    EXPECT_TRUE(gs::ModuleFactory::find_module_factory("Pl011", fac));
+    // router and gs_memory live in dynamic libraries, which register through module_register()
+    EXPECT_TRUE(gs::ModuleFactory::find_module_factory("router", fac));
+    EXPECT_TRUE(gs::ModuleFactory::find_module_factory("gs_memory", fac));
 
     InitiatorTester* initiator = dynamic_cast<InitiatorTester*>(sc_core::sc_find_object("AllTests.platform.initiator"));
     ASSERT_TRUE(initiator != nullptr) << "Failed to find main initiator";

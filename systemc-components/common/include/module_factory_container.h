@@ -77,13 +77,12 @@ public:
 
     sc_core::sc_module* construct_module(std::string moduletype, sc_core::sc_module_name name, cci::cci_value_list args)
     {
-        gs::cci_constructor_vl m_fac;
-        cci::cci_value v = cci::cci_value::from_json("\"" + moduletype + "\"");
-        if (!v.try_get<gs::cci_constructor_vl>(m_fac)) {
+        gs::module_constructor m_fac;
+        if (!gs::ModuleFactory::find_module_factory(moduletype, m_fac)) {
             register_module_from_dylib(name);
         }
 
-        if (v.try_get<gs::cci_constructor_vl>(m_fac)) {
+        if (gs::ModuleFactory::find_module_factory(moduletype, m_fac)) {
             /**
              * (m_fac)(name, args) will return raw pointer of unmanaged dynamically allocated moduletype:
              *  new moduletype(name, args)
@@ -398,13 +397,16 @@ private:
             return false;
         }
 
-        const std::string factory_name = CCI_GS_MF_NAME + std::string(module_type.get_string());
+        const std::string type_name(module_type.get_string());
+        gs::module_constructor factory;
         // Dynamic factories must be registered before planning nested dependencies.
-        if (!m_broker.get_param_handle(factory_name).is_valid()) {
+        if (!gs::ModuleFactory::find_module_factory(type_name, factory)) {
             register_module_config_from_dylib(config_name);
+            if (!gs::ModuleFactory::find_module_factory(type_name, factory)) {
+                return false;
+            }
         }
-        cci::cci_param_typed_handle<gs::cci_constructor_vl> factory(m_broker.get_param_handle(factory_name));
-        return factory.is_valid() && (*factory).is_container();
+        return factory.is_container();
     }
 
 public:
@@ -954,22 +956,22 @@ private:
     void register_module_config_from_dylib(const std::string& config_name)
     {
         std::string libname;
-        std::vector<std::string> lib_types = { ".moduletype", ".dylib_path" };
+        std::array<std::string, 2> lib_types = { ".dylib_path", ".moduletype" };
+        auto& loader = qemu::get_default_lib_loader();
 
         for (const auto& type : lib_types) {
             const std::string base_name = config_name + type;
             if (m_broker.has_preset_value(base_name)) {
                 libname = std::string(m_broker.get_preset_cci_value(base_name).get_string()) + "." +
-                          std::string(m_library_loader.get_lib_ext());
+                          std::string(loader.get_lib_ext());
+                break;
             }
         }
 
-        qemu::LibraryLoaderIface::LibraryIfacePtr libraryHandle = m_library_loader.load_library(libname);
+        qemu::LibraryLoaderIface::LibraryIfacePtr libraryHandle = loader.load_library(libname);
         if (!libraryHandle) {
-            SCP_FATAL(())("Failed to load library {}: {}", libname, m_library_loader.get_last_error());
+            SCP_FATAL(())("Failed to load library {}: {}", libname, loader.get_last_error());
         }
-
-        m_dls.insert(libraryHandle);
 
         void (*module_register)() = nullptr;
         if (libraryHandle->symbol_exists("module_register")) {
@@ -1040,9 +1042,6 @@ private:
     std::list<sc_core::sc_module*> m_allModules;
     std::list<std::shared_ptr<sc_core::sc_module>> m_constructedModules;
 
-    std::set<qemu::LibraryLoaderIface::LibraryIfacePtr> m_dls;
-    qemu::LibraryLoaderIface& m_library_loader = qemu::get_default_lib_loader();
-
 public:
     cci::cci_broker_handle m_broker;
     cci::cci_param<std::string> moduletype; // for consistency
@@ -1057,7 +1056,6 @@ public:
     TargetSignalSocket<bool> container_self_reset;
     transaction_forwarder_if<PASS>* m_local_pass;
 
-    std::vector<cci::cci_param<gs::cci_constructor_vl>*> registered_mods;
     sc_core::sc_object* container_mod_arg;
 
     virtual ~ContainerBase()
@@ -1143,13 +1141,6 @@ public:
         }
 
         container_self_reset.register_value_changed_cb([this](bool value) { do_reset(value); });
-
-        auto mods = gs::ModuleFactory::GetAvailableModuleList();
-
-        while (mods->size()) {
-            registered_mods.push_back((mods->back())());
-            mods->pop_back();
-        }
 
         if (!m_defer_modules_construct) ModulesConstruct();
     }
