@@ -230,6 +230,17 @@ to `char_backend_stdio.so`. The PL011 class is called `Pl011` but
 lives in `uart-pl011.so`, so it needs `dylib_path =
 "uart-pl011"` to tell the loader which library to open.
 
+A library makes a module available with `QBOX_MODULE_EXPOSE(Pl011,
+...)` in one of its `.cc` files (the arguments are the types of the
+constructor arguments that follow the module name). This defines the
+C function `qbox_create_Pl011(name, args)`, which the loader finds in the
+library with `dlsym`. It converts the string arguments from the
+configuration to the constructor arguments and creates the module, so
+a SystemC application that does not use the Lua configuration can
+`dlopen` the library and call it as well. A module type that is
+already part of the executable or of a library loaded earlier is
+found without loading anything.
+
 ### 7. Load the binary
 
 The loader reads ELF files and writes their contents into
