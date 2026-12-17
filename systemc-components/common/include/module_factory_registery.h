@@ -12,24 +12,6 @@
 #include <cciutils.h>
 
 /**
- * @brief Helper macro to register an sc_module constructor, complete with its (typed) arguments
- *
- */
-
-namespace gs {
-namespace ModuleFactory {
-std::vector<std::function<cci::cci_param<gs::cci_constructor_vl>*()>>* GetAvailableModuleList();
-
-struct ModuleRegistrationWrapper {
-    ModuleRegistrationWrapper(std::function<cci::cci_param<gs::cci_constructor_vl>*()> fn)
-    {
-        auto mods = gs::ModuleFactory::GetAvailableModuleList();
-        mods->push_back(fn);
-    }
-};
-} // namespace ModuleFactory
-} // namespace gs
-/**
  * @brief CCI value converted
  * notice that NO conversion is provided.
  *
@@ -61,21 +43,14 @@ struct cci::cci_value_converter<gs::cci_constructor_vl> {
         return true;
     }
 };
-#define GSC_MODULE_REGISTER(__NAME__, ...)                                                                             \
-    struct GS_MODULEFACTORY_moduleReg_##__NAME__ {                                                                     \
-        static gs::ModuleFactory::ModuleRegistrationWrapper& get()                                                     \
-        {                                                                                                              \
-            static gs::ModuleFactory::ModuleRegistrationWrapper inst([]() -> cci::cci_param<gs::cci_constructor_vl>* { \
-                return new cci::cci_param<gs::cci_constructor_vl>(                                                     \
-                    CCI_GS_MF_NAME #__NAME__,                                                                          \
-                    gs::cci_constructor_vl::FactoryMaker<__NAME__, ##__VA_ARGS__>(#__NAME__), "default constructor",   \
-                    cci::CCI_ABSOLUTE_NAME);                                                                           \
-            });                                                                                                        \
-            return inst;                                                                                               \
-        }                                                                                                              \
-    };                                                                                                                 \
-    static struct gs::ModuleFactory::ModuleRegistrationWrapper&                                                        \
-        GS_MODULEFACTORY_moduleReg_inst_##__NAME__ = GS_MODULEFACTORY_moduleReg_##__NAME__::get()
+
+#define GSC_MODULE_REGISTER(__NAME__, ...)                                                                           \
+    [[maybe_unused]] static const bool gs_module_registered_##__NAME__ =                                              \
+        (gs::ConfigurableBroker::define_param(                                                                       \
+             CCI_GS_MF_NAME #__NAME__,                                                                               \
+             gs::cci_constructor_vl(gs::cci_constructor_vl::FactoryMaker<__NAME__, ##__VA_ARGS__>(#__NAME__)),       \
+             "default constructor"),                                                                                 \
+         true)
 
 // This will create a memory leak to all the constructors parameters behond the lifetime of the dynamic library
 #define GSC_MODULE_REGISTER_C(__NAME__, ...)                                                                     \

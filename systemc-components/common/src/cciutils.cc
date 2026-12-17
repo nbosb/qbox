@@ -6,6 +6,9 @@
 
 #include <cciutils.h>
 
+#include <optional>
+#include <unordered_map>
+
 using namespace cci;
 
 /**
@@ -135,13 +138,47 @@ void gs::cci_clear_unused(cci::cci_broker_handle broker, std::string name)
     HelpSingleton::GetInstance()->clear_unused(name);
 }
 
-/* handle static list for CCI parameter pre-registration */
-#include <module_factory_registery.h>
-
-std::vector<std::function<cci::cci_param<gs::cci_constructor_vl>*()>>* gs::ModuleFactory::GetAvailableModuleList()
+/* handle the CCI parameters that are defined for the global broker (possibly before it exists) */
+gs::ConfigurableBroker::GlobalParams& gs::ConfigurableBroker::GlobalParams::instance()
 {
-    static std::vector<std::function<cci::cci_param<gs::cci_constructor_vl>*()>> list;
-    return &list;
+    // never destroyed, so that it can safely be used during static initialization and destruction
+    static GlobalParams* p = new GlobalParams();
+    return *p;
+}
+
+void gs::ConfigurableBroker::GlobalParams::define(const std::string& name, creator_t creator)
+{
+    if (!defined.emplace(name, creator).second) {
+        return; // already defined
+    }
+
+    if (handle) {
+        params.push_back(creator(*handle));
+    }
+}
+
+void gs::ConfigurableBroker::GlobalParams::attach(const cci::cci_broker_if& broker,
+                                                  const cci::cci_originator& originator)
+{
+    attached = &broker;
+    handle.emplace(broker.create_broker_handle(originator));
+    for (const auto& d : defined) {
+        params.push_back(d.second(*handle));
+    }
+}
+
+void gs::ConfigurableBroker::GlobalParams::detach(const cci::cci_broker_if& broker)
+{
+    if (attached != &broker) {
+        return;
+    }
+
+    while (!params.empty()) {
+        delete params.back();
+        params.pop_back();
+    }
+    handle.reset();
+    attached = nullptr;
 }
 
 gs::HelpSingleton* gs::HelpSingleton::pHelpSingleton = NULL;

@@ -1057,7 +1057,6 @@ public:
     TargetSignalSocket<bool> container_self_reset;
     transaction_forwarder_if<PASS>* m_local_pass;
 
-    std::vector<cci::cci_param<gs::cci_constructor_vl>*> registered_mods;
     sc_core::sc_object* container_mod_arg;
 
     virtual ~ContainerBase()
@@ -1143,13 +1142,6 @@ public:
         }
 
         container_self_reset.register_value_changed_cb([this](bool value) { do_reset(value); });
-
-        auto mods = gs::ModuleFactory::GetAvailableModuleList();
-
-        while (mods->size()) {
-            registered_mods.push_back((mods->back())());
-            mods->pop_back();
-        }
 
         if (!m_defer_modules_construct) ModulesConstruct();
     }

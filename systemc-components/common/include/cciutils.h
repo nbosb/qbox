@@ -13,9 +13,11 @@
 #include <list>
 #include <regex>
 #include <cstdint>
+#include <optional>
 #include <type_traits>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "luafile_tool.h"
 #include <cci_configuration>
@@ -320,6 +322,37 @@ private:
 class ConfigurableBroker : public cci_utils::consuming_broker
 {
 private:
+    /**
+     * @brief Parameters that are defined for the global broker, see define_param()
+     *
+     * CCI parameters can only be created once a broker exists, but some of them (for example the module factories)
+     * have to be defined before that, at static initialization time. This class holds the definitions (the state is
+     * kept in libqbox, so that all dynamic modules share it):
+     *  - define() creates the parameter right away if a global broker is attached, and otherwise remembers it
+     *  - attach() is called by the global ConfigurableBroker when it is created, it creates all the defined parameters
+     *  - detach() is called by the global ConfigurableBroker when it is destroyed, it destroys the parameters it
+     *    created (the definitions are kept, so defining a name that was already defined stays a no-op)
+     */
+    class GlobalParams
+    {
+    public:
+        using creator_t = std::function<cci::cci_param_untyped*(cci::cci_broker_handle)>;
+
+        static GlobalParams& instance();
+
+        void define(const std::string& name, creator_t creator);
+        void attach(const cci::cci_broker_if& broker, const cci::cci_originator& originator);
+        void detach(const cci::cci_broker_if& broker);
+
+    private:
+        std::unordered_map<std::string, creator_t> defined;
+        const cci::cci_broker_if* attached = nullptr;
+        std::optional<cci::cci_broker_handle> handle;
+        std::vector<cci::cci_param_untyped*> params; // created for 'attached', owned by it
+
+        GlobalParams() = default;
+    };
+
     std::set<std::string> m_unignored; // before conf_file
     // Retain locally preset values with their names. Repeated filtered
     // enumeration otherwise performs a broker lookup for every parameter,
@@ -566,6 +599,19 @@ public:
         }
 
         cci_register_broker(this);
+
+        if (!has_parent) {
+            // We ARE the global broker, create the parameters that were defined before we existed
+            GlobalParams::instance().attach(*this, m_originator);
+        }
+    }
+
+    template <typename T>
+    static void define_param(const std::string& name, const T& value, const std::string& desc = "")
+    {
+        GlobalParams::instance().define(name, [name, value, desc](cci_broker_handle broker) -> cci_param_untyped* {
+            return new cci_param<T>(name, value, broker, desc, CCI_ABSOLUTE_NAME, broker.get_originator());
+        });
     }
 
     /**
@@ -590,6 +636,9 @@ public:
 
     ~ConfigurableBroker()
     {
+        if (!has_parent) {
+            GlobalParams::instance().detach(*this);
+        }
         if (m_child_ref) {
             delete m_child_ref;
         }
