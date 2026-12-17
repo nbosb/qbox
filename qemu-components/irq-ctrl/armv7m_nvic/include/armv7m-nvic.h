@@ -14,7 +14,6 @@
 #include <ports/target.h>
 #include <ports/qemu-target-signal-socket.h>
 #include <ports/qemu-initiator-signal-socket.h>
-#include <module_factory_registery.h>
 
 class nvic_armv7m : public QemuDevice
 {
@@ -97,5 +96,3 @@ public:
         S_SysTick.init_named(m_dev, "systick-trigger", 1);
     }
 };
-
-extern "C" void module_register();

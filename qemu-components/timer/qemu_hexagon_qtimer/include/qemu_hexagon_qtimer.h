@@ -18,7 +18,6 @@
 #include <ports/target.h>
 #include <ports/qemu-target-signal-socket.h>
 #include <ports/qemu-initiator-signal-socket.h>
-#include <module_factory_registery.h>
 
 class qemu_hexagon_qtimer : public QemuDevice
 {
@@ -100,5 +99,4 @@ public:
     }
 };
 
-extern "C" void module_register();
 #endif

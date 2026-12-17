@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <riscv64.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(cpu_riscv64, sc_core::sc_object*, uint64_t); }
+QBOX_MODULE_EXPOSE(cpu_riscv64, sc_core::sc_object*, uint64_t)

@@ -12,7 +12,6 @@
 #include <ports/qemu-target-signal-socket.h>
 #include <device.h>
 #include <qemu-instance.h>
-#include <module_factory_registery.h>
 #include <ports/multiinitiator-signal-socket.h>
 
 class reset_gpio : public QemuDevice
@@ -103,5 +102,4 @@ public:
     virtual void start_of_simulation() override { m_dev.set_prop_bool("active", true); }
 };
 
-extern "C" void module_register();
 #endif //_LIBQBOX_COMPONENTS_RESET_GPIO_INITIATOR_H

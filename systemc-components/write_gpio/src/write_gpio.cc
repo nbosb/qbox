@@ -5,6 +5,7 @@
  */
 
 #include "write_gpio.h"
+#include <module_factory_registry.h>
 
 namespace gs {
 
@@ -28,4 +29,4 @@ void write_gpio::set_gpio_method()
 
 typedef gs::write_gpio write_gpio;
 
-void module_register() { GSC_MODULE_REGISTER_C(write_gpio); }
+QBOX_MODULE_EXPOSE(write_gpio)

@@ -11,6 +11,7 @@
 #include <scp/report.h>
 
 #include <dwmac.h>
+#include <module_factory_registry.h>
 
 using namespace sc_core;
 using namespace std;
@@ -756,4 +757,4 @@ void dwmac::intr_thread()
     }
 }
 
-void module_register() { GSC_MODULE_REGISTER_C(dwmac); }
+QBOX_MODULE_EXPOSE(dwmac)

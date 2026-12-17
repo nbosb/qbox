@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <uart-ibex.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(ibex_uart); }
+QBOX_MODULE_EXPOSE(ibex_uart)

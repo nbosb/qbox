@@ -18,6 +18,7 @@ INCBIN(ZipArchive_apss_hm_apss_shared_apss_intu_, __FILE__ "_config.zip");
 
 #include "apss_hm_apss_shared_apss_intu.h"
 #include <zip.h>
+#include <module_factory_registry.h>
 
 namespace quic {
 
@@ -49,4 +50,4 @@ apss_hm_apss_shared_apss_intu::apss_hm_apss_shared_apss_intu(sc_core::sc_module_
 
 typedef quic::apss_hm_apss_shared_apss_intu apss_hm_apss_shared_apss_intu;
 
-void module_register() { GSC_MODULE_REGISTER_C(apss_hm_apss_shared_apss_intu); }
+QBOX_MODULE_EXPOSE(apss_hm_apss_shared_apss_intu)

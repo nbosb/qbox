@@ -135,15 +135,6 @@ void gs::cci_clear_unused(cci::cci_broker_handle broker, std::string name)
     HelpSingleton::GetInstance()->clear_unused(name);
 }
 
-/* handle static list for CCI parameter pre-registration */
-#include <module_factory_registery.h>
-
-std::vector<std::function<cci::cci_param<gs::cci_constructor_vl>*()>>* gs::ModuleFactory::GetAvailableModuleList()
-{
-    static std::vector<std::function<cci::cci_param<gs::cci_constructor_vl>*()>> list;
-    return &list;
-}
-
 gs::HelpSingleton* gs::HelpSingleton::pHelpSingleton = NULL;
 
 gs::HelpSingleton::HelpSingleton(): sc_core::sc_module(sc_core::sc_module_name("help_singleton")) {}

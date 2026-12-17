@@ -13,7 +13,6 @@
 #include <scp/report.h>
 #include <tlm>
 #include <tlm_utils/multi_passthrough_target_socket.h>
-#include <module_factory_registery.h>
 #include <ports/initiator-signal-socket.h>
 #include <ports/target-signal-socket.h>
 #include "rsc_gen.h"
@@ -69,7 +68,5 @@ private:
     void update_irq(uint32_t drv);
 };
 } // namespace quic
-
-extern "C" void module_register();
 
 #endif // rsc_H

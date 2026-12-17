@@ -7,7 +7,8 @@
 #include <systemc>
 
 #include "router.h"
+#include <module_factory_registry.h>
 
 typedef gs::router<> router;
 
-void module_register() { GSC_MODULE_REGISTER_C(router); }
+QBOX_MODULE_EXPOSE(router)

@@ -13,7 +13,6 @@
 #include <systemc>
 
 #include "backends/net-backend.h"
-#include <module_factory_registery.h>
 
 //#include "link.h"
 

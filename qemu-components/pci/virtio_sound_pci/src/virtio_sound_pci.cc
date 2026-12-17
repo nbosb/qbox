@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <virtio_sound_pci.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(virtio_sound_pci, sc_core::sc_object*, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(virtio_sound_pci, sc_core::sc_object*, sc_core::sc_object*)

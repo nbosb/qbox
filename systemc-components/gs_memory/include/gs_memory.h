@@ -22,7 +22,6 @@
 #include <memory_services.h>
 
 #include <tlm-extensions/shmem_extension.h>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 #include <unordered_map>
 
@@ -608,5 +607,4 @@ public:
 };
 } // namespace gs
 
-extern "C" void module_register();
 #endif

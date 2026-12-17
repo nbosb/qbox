@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include "legacy_char_backend_stdio.h"
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(legacy_char_backend_stdio, bool); }
+QBOX_MODULE_EXPOSE(legacy_char_backend_stdio, bool)

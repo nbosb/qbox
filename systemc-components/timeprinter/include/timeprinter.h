@@ -10,7 +10,6 @@
 #include <scp/report.h>
 #include <cci_configuration>
 
-#include <module_factory_registery.h>
 /**
  * @brief timeprinter: sc_module to print time at regular simulation intervals.
  * This is a simple sc_module which has no IO, and simply emits an 'info' message with the current sc_time and wall
@@ -45,7 +44,5 @@ SC_MODULE (timeprinter) {
         }
     }
 };
-
-extern "C" void module_register();
 
 #endif //  TIMEPRINTER_H

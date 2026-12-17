@@ -15,7 +15,6 @@
 
 #include <async_event.h>
 #include <ports/biflow-socket.h>
-#include <module_factory_registery.h>
 #include <scp/report.h>
 
 class ibex_uart : public sc_core::sc_module
@@ -218,4 +217,3 @@ public:
         }
     }
 };
-extern "C" void module_register();

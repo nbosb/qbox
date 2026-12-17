@@ -16,8 +16,6 @@
 #include <virtio/virtio-mmio-gpugl.h>
 #include <qemu-instance.h>
 
-#include <module_factory_registery.h>
-
 class virtio_mmio_gpugl : public QemuVirtioMMIOGpuGl
 {
 public:
@@ -27,5 +25,3 @@ public:
     }
     virtio_mmio_gpugl(sc_core::sc_module_name nm, QemuInstance& inst): QemuVirtioMMIOGpuGl(nm, inst) {}
 };
-
-extern "C" void module_register();

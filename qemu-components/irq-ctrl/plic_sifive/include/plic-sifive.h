@@ -15,7 +15,6 @@
 #include <cci_configuration>
 
 #include <libqemu-cxx/target/riscv.h>
-#include <module_factory_registery.h>
 #include <device.h>
 
 #include <ports/target.h>
@@ -94,7 +93,5 @@ public:
         }
     }
 };
-
-extern "C" void module_register();
 
 #endif

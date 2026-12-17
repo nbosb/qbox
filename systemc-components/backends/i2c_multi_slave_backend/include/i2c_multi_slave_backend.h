@@ -129,6 +129,4 @@ public:
     }
 };
 
-extern "C" void module_register();
-
 #endif // _GS_I2C_MULTI_SLAVE_BACKEND_H_

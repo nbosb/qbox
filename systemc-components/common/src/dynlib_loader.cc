@@ -221,9 +221,13 @@ private:
     {
         void* handle = nullptr;
 #if defined(_WIN32)
-        handle = LoadLibraryExA(lib_name.c_str(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
+        if (lib_name.empty()) {
+            handle = GetModuleHandleA(NULL);
+        } else {
+            handle = LoadLibraryExA(lib_name.c_str(), NULL, LOAD_WITH_ALTERED_SEARCH_PATH);
+        }
 #else
-        handle = dlopen(lib_name.c_str(), RTLD_NOW);
+        handle = dlopen(lib_name.empty() ? nullptr : lib_name.c_str(), RTLD_NOW);
         if (handle == nullptr) {
             m_last_error = "load_library_internal: Library " + lib_name + " is not loaded (" + dlerror() + ").";
         }

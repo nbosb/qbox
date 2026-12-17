@@ -14,7 +14,7 @@
 #include <systemc>
 #include <tlm>
 #include <tlm_utils/simple_initiator_socket.h>
-#include <module_factory_registery.h>
+#include <module_factory_registry.h>
 #include <tlm_sockets_buswidth.h>
 
 /**
@@ -409,6 +409,6 @@ public:
     void register_invalidate_direct_mem_ptr(InvalidateDirectMemPtrFn cb) { m_dmi_inval_cb = cb; }
 };
 
-GSC_MODULE_REGISTER(InitiatorTester);
+QBOX_MODULE_EXPOSE(InitiatorTester)
 
 #endif

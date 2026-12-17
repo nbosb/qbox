@@ -12,8 +12,6 @@
 #include <libgssync.h>
 #include <qemu-instance.h>
 
-#include <module_factory_registery.h>
-
 #include <qemu_gpex.h>
 
 class virtio_sound_pci : public qemu_gpex::Device
@@ -49,5 +47,3 @@ public:
         m_dev.set_prop_str("audiodev", audiodev_id.c_str());
     }
 };
-
-extern "C" void module_register();

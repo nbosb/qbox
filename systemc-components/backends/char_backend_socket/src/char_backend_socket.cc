@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <char_backend_socket.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(char_backend_socket); }
+QBOX_MODULE_EXPOSE(char_backend_socket)

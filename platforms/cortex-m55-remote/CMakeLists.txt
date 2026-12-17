@@ -35,6 +35,7 @@ set_target_properties(cortex-m55-vp PROPERTIES
 )
 
 set_target_properties(remote_cpu PROPERTIES
+  ENABLE_EXPORTS ON
   INSTALL_RPATH "$ORIGIN/../lib;$ORIGIN/../lib/libqemu;$ORIGIN/../../../lib"
 )
 

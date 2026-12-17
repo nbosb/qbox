@@ -9,7 +9,6 @@
 
 #include <device.h>
 #include <qemu-instance.h>
-#include <module_factory_registery.h>
 
 class hexagon_tlb : public QemuDevice
 {
@@ -45,5 +44,3 @@ public:
         }
     }
 };
-
-extern "C" void module_register();

@@ -106,5 +106,3 @@ public:
 
     virtual void payload_recv(Payload& frame);
 };
-
-extern "C" void module_register();

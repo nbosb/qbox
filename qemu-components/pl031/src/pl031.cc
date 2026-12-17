@@ -5,5 +5,6 @@
  */
 
 #include "pl031.h"
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(pl031, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(pl031, sc_core::sc_object*)

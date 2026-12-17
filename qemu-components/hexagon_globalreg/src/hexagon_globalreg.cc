@@ -7,8 +7,6 @@
 #include <systemc>
 
 #include <hexagon_globalreg.h>
+#include <module_factory_registry.h>
 
-void module_register()
-{
-    GSC_MODULE_REGISTER_C(hexagon_globalreg, sc_core::sc_object*, sc_core::sc_object*, sc_core::sc_object*);
-}
+QBOX_MODULE_EXPOSE(hexagon_globalreg, sc_core::sc_object*, sc_core::sc_object*, sc_core::sc_object*)

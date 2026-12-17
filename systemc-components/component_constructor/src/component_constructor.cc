@@ -5,7 +5,8 @@
  */
 
 #include "component_constructor.h"
+#include <module_factory_registry.h>
 
 typedef gs::component_constructor component_constructor;
 
-void module_register() { GSC_MODULE_REGISTER_C(component_constructor); }
+QBOX_MODULE_EXPOSE(component_constructor)

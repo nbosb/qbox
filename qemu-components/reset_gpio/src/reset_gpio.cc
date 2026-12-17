@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <reset_gpio.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(reset_gpio, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(reset_gpio, sc_core::sc_object*)

@@ -438,5 +438,3 @@ private:
                                                                          : tlm::TLM_GENERIC_ERROR_RESPONSE);
     }
 };
-
-extern "C" void module_register();

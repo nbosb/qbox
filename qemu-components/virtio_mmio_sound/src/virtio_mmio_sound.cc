@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <virtio_mmio_sound.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(virtio_mmio_sound, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(virtio_mmio_sound, sc_core::sc_object*)

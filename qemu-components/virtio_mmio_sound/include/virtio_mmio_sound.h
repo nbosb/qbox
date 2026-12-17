@@ -18,8 +18,6 @@
 #include <virtio/virtio-mmio.h>
 #include <qemu-instance.h>
 
-#include <module_factory_registery.h>
-
 class virtio_mmio_sound : public QemuVirtioMMIO
 {
     std::string driver;
@@ -50,5 +48,3 @@ public:
         m_dev.set_prop_str("audiodev", audiodev_id.c_str());
     }
 };
-
-extern "C" void module_register();

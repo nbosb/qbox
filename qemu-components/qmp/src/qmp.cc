@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <qmp.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(qmp, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(qmp, sc_core::sc_object*)

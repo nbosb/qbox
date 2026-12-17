@@ -19,8 +19,6 @@
 
 #include <scp/report.h>
 
-#include <module_factory_registery.h>
-
 #include <cciutils.h>
 #include <device.h>
 #include <ports/target.h>
@@ -93,7 +91,5 @@ public:
         }
     }
 };
-
-extern "C" void module_register();
 
 #endif

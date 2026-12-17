@@ -39,7 +39,6 @@
 #include <tlm-extensions/underlying-dmi.h>
 
 #include <router_if.h>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 
 namespace gs {
@@ -1108,5 +1107,4 @@ public:
 };
 } // namespace gs
 
-extern "C" void module_register();
 #endif

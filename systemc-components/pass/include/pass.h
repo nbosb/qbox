@@ -9,13 +9,13 @@
 #define _GREENSOCS_BASE_COMPONENTS_PASS_H
 
 #include <cci_configuration>
+#include <cciutils.h>
 #include <systemc>
 #include <scp/report.h>
 #include <scp/helpers.h>
 
 #include <tlm_utils/simple_initiator_socket.h>
 #include <tlm_utils/simple_target_socket.h>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 
 #include <iomanip>
@@ -130,7 +130,5 @@ public:
 };
 
 } // namespace gs
-
-extern "C" void module_register();
 
 #endif

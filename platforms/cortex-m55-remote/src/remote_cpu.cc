@@ -10,6 +10,10 @@
 #include "remote_cpu.h"
 #include <module_factory_container.h>
 #include <argparser.h>
+#include <module_factory_registry.h>
+
+// constructed from the configuration (conf.lua), found through the symbols exported by the executable
+QBOX_MODULE_EXPOSE(RemoteCPU, sc_core::sc_object*)
 
 class RemotePlatform : public gs::ModuleFactory::ContainerDeferModulesConstruct
 {

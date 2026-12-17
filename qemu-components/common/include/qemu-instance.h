@@ -673,7 +673,4 @@ inline IothreadLockGuard IothreadLockGuard::acquire_if_unlocked(::QemuInstance& 
 
 } // namespace qemu
 
-GSC_MODULE_REGISTER(QemuInstanceManager);
-GSC_MODULE_REGISTER(QemuInstance, sc_core::sc_object*, std::string);
-
 #endif

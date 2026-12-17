@@ -5,7 +5,6 @@
  */
 
 #include "container_builder-bench.h"
-#include <module_factory_registery.h>
 #include <tests/initiator-tester.h>
 #include <tlm_utils/simple_initiator_socket.h>
 
@@ -47,7 +46,7 @@ public:
     }
 };
 
-GSC_MODULE_REGISTER(router_order_probe);
+QBOX_MODULE_EXPOSE(router_order_probe)
 
 class nested_router_order_probe : public sc_core::sc_module
 {
@@ -61,7 +60,7 @@ public:
     }
 };
 
-GSC_MODULE_REGISTER(nested_router_order_probe);
+QBOX_MODULE_EXPOSE(nested_router_order_probe)
 
 class socket_redirect_cycle_detector : public gs::container_builder
 {
@@ -89,8 +88,11 @@ TEST_BENCH(ContainerBuilderTestBench, AllTests)
     ASSERT_TRUE(m_platform != nullptr) << "Failed to create platform";
     EXPECT_FALSE(m_reuse_platform->is_container_type("existing"));
     EXPECT_TRUE(m_reuse_platform->is_container_type("existing_container"));
-    EXPECT_FALSE(m_reuse_platform->m_broker.get_param_handle("__GS.ModuleFactory.UnregisteredModule").is_valid());
-    EXPECT_FALSE(m_reuse_platform->m_broker.get_param_handle("__GS.ModuleFactory.UnregisteredContainer").is_valid());
+
+    // The types of conf.lua are found through the qbox_create_<type> and qbox_is_container_<type> functions that
+    // QBOX_MODULE_EXPOSE defines: Container in libqbox, InitiatorTester in this executable
+    EXPECT_TRUE(m_platform->is_container_type("container1"));
+    EXPECT_FALSE(m_platform->is_container_type("initiator"));
 
     InitiatorTester* initiator = dynamic_cast<InitiatorTester*>(sc_core::sc_find_object("AllTests.platform.initiator"));
     ASSERT_TRUE(initiator != nullptr) << "Failed to find main initiator";

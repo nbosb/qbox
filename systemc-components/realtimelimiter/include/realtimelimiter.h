@@ -18,7 +18,6 @@
 #include <scp/report.h>
 
 #include <async_event.h>
-#include <module_factory_registery.h>
 
 namespace gs {
 /**
@@ -152,7 +151,5 @@ public:
     void end_of_simulation() { disable(); }
 };
 } // namespace gs
-
-extern "C" void module_register();
 
 #endif // REALTIMLIMITER_H

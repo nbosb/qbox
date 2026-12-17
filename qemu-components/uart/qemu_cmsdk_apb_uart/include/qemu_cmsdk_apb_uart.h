@@ -10,7 +10,6 @@
 #include <cci_configuration>
 
 #include <libgssync.h>
-#include <module_factory_registery.h>
 
 #include <qemu-instance.h>
 
@@ -42,7 +41,5 @@ public:
     void before_end_of_elaboration() override;
     void end_of_elaboration() override;
 };
-
-extern "C" void module_register();
 
 #endif

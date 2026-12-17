@@ -8,5 +8,6 @@
 #include <systemc>
 
 #include "mpm_control.h"
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(mpm_control); }
+QBOX_MODULE_EXPOSE(mpm_control)

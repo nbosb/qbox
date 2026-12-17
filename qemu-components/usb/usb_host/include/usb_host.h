@@ -7,7 +7,6 @@
 #ifndef _LIBQBOX_COMPONENTS_USB_HOST_H
 #define _LIBQBOX_COMPONENTS_USB_HOST_H
 
-#include <module_factory_registery.h>
 #include "qemu_xhci.h"
 #include <string>
 
@@ -62,7 +61,5 @@ public:
         xhci->add_device(*this);
     }
 };
-
-extern "C" void module_register();
 
 #endif

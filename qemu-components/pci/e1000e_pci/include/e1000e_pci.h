@@ -12,8 +12,6 @@
 #include <libgssync.h>
 #include <qemu-instance.h>
 
-#include <module_factory_registery.h>
-
 #include <qemu_gpex.h>
 
 // Wraps QEMU's "e1000e" PCIe NIC (Intel 82574L) so it can be instantiated
@@ -69,7 +67,5 @@ public:
         if (!p_addr.get_value().empty()) m_dev.set_prop_str("addr", p_addr.get_value().c_str());
     }
 };
-
-extern "C" void module_register();
 
 #endif

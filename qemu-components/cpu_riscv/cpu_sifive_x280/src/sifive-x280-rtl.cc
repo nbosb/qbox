@@ -9,8 +9,6 @@
 #include <systemc>
 
 #include <sifive-x280-rtl.h>
+#include <module_factory_registry.h>
 
-void module_register()
-{
-    GSC_MODULE_REGISTER_C(cpu_sifive_X280, sc_core::sc_object*, /*char* */ std::string, uint64_t);
-}
+QBOX_MODULE_EXPOSE(cpu_sifive_X280, sc_core::sc_object*, /*char* */ std::string, uint64_t)

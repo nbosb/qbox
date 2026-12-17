@@ -14,6 +14,7 @@ INCBIN(ZipArchive_rsc_, __FILE__ "_config.zip");
 
 #include "rsc.h"
 #include <zip.h>
+#include <module_factory_registry.h>
 
 namespace quic {
 
@@ -148,4 +149,4 @@ void rsc::clear_irq()
 
 typedef quic::rsc rsc;
 
-void module_register() { GSC_MODULE_REGISTER_C(rsc); }
+QBOX_MODULE_EXPOSE(rsc)

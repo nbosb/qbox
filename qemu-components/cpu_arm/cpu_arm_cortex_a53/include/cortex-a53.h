@@ -14,7 +14,6 @@
 #include <libqemu-cxx/target/aarch64.h>
 
 #include <tlm-extensions/exclusive-access.h>
-#include <module_factory_registery.h>
 
 #include <arm.h>
 #include <ports/qemu-initiator-signal-socket.h>
@@ -252,5 +251,3 @@ public:
         }
     }
 };
-
-extern "C" void module_register();

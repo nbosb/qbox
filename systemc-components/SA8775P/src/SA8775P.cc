@@ -11,6 +11,7 @@
 
 #include "SA8775P.h"
 #include <zip.h>
+#include <module_factory_registry.h>
 
 namespace quic {
 
@@ -108,4 +109,4 @@ void SA8775P::do_reset(bool value)
 
 typedef quic::SA8775P SA8775P;
 
-void module_register() { GSC_MODULE_REGISTER_C(SA8775P, sc_core::sc_object*, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(SA8775P, sc_core::sc_object*, sc_core::sc_object*)

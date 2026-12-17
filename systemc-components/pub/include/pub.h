@@ -10,7 +10,6 @@
 
 #include <ports/initiator-signal-socket.h>
 #include <ports/target-signal-socket.h>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 #include <systemc>
 #include <tlm>
@@ -274,5 +273,3 @@ public:
         sensitive << update_ev;
     }
 };
-
-extern "C" void module_register();

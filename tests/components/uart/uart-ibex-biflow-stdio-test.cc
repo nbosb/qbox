@@ -11,6 +11,7 @@
  */
 
 #include <systemc>
+#include <cciutils.h>
 
 #include "uart-ibex.h"
 

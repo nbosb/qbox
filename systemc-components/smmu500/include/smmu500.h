@@ -14,7 +14,6 @@
 #include <tlm>
 #include <async_event.h>
 #include <runonsysc.h>
-#include <module_factory_registery.h>
 #include <ports/initiator-signal-socket.h>
 #include <ports/target-signal-socket.h>
 #include <tlm_utils/simple_initiator_socket.h>
@@ -2160,7 +2159,5 @@ public:
 };
 
 } // namespace gs
-
-extern "C" void module_register();
 
 #endif // smmu500_H

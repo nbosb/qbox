@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <hexagon-l2vic.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(hexagon_l2vic, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(hexagon_l2vic, sc_core::sc_object*)

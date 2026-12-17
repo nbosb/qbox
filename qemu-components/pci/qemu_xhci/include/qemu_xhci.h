@@ -8,8 +8,6 @@
 #ifndef _LIBQBOX_COMPONENTS_USB_XHCI_H
 #define _LIBQBOX_COMPONENTS_USB_XHCI_H
 
-#include <module_factory_registery.h>
-
 #include <qemu_gpex.h>
 
 /// @brief This class wraps the qemu's XHCI USB controller: eXtensible Host Controller Interface.
@@ -76,5 +74,4 @@ public:
     }
 };
 
-extern "C" void module_register();
 #endif

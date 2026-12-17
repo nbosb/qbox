@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <16550.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(uart_16550, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(uart_16550, sc_core::sc_object*)

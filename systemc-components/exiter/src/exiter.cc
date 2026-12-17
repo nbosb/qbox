@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <exiter.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(exiter); }
+QBOX_MODULE_EXPOSE(exiter)

@@ -8,5 +8,6 @@
 #include <systemc>
 
 #include <cpu_arm_host.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(cpu_arm_host, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(cpu_arm_host, sc_core::sc_object*)

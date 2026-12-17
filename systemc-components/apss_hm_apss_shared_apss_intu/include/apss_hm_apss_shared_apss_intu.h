@@ -16,7 +16,6 @@
 #include <tlm>
 #include <ports/biflow-socket.h>
 #include <cciutils.h>
-#include <module_factory_registery.h>
 #include "apss_hm_apss_shared_apss_intu_gen.h"
 #include "sysc/kernel/sc_time.h"
 #include "tlm_core/tlm_2/tlm_generic_payload/tlm_gp.h"
@@ -73,7 +72,5 @@ public:
     }
 };
 } // namespace quic
-
-extern "C" void module_register();
 
 #endif // apss_hm_apss_shared_apss_intu_H

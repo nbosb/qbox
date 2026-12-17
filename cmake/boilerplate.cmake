@@ -117,16 +117,8 @@ macro(gs_create_dymod MODULE_NAME)
   if (WIN32)
     target_link_libraries(${MODULE_NAME} PRIVATE ws2_32 mswsock)
 
-    # When a dymod links against another dymod, the symbol `module_register`
-    # of the imported dymod shadows the same symbol of the importee.
-    # The .def file forces the export of the local module_register, and
-    # --export-all-symbols ensures every other symbol remains exported too
-    # (without it, the .def file restricts exports to only module_register,
-    # breaking test executables that link against the import library).
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${MODULE_NAME}_exports.def"
-        "EXPORTS\n    module_register\n")
-    target_sources(${MODULE_NAME} PRIVATE
-                  "${CMAKE_CURRENT_BINARY_DIR}/${MODULE_NAME}_exports.def")
+    # Export every symbol: the qbox_create_<T> module symbols are looked up
+    # with GetProcAddress, and test executables link against the import library.
     target_link_options(${MODULE_NAME} PRIVATE -Wl,--export-all-symbols)
   endif()
 

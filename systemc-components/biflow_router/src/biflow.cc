@@ -5,7 +5,7 @@
  */
 #include <systemc>
 
-#include <module_factory_registery.h>
+#include <module_factory_registry.h>
 #include <ports/biflow-socket.h>
 namespace gs {
 class biflow_router : public sc_core::sc_module
@@ -17,5 +17,4 @@ public:
 }; // namespace gs
 
 typedef gs::biflow_router biflow_router;
-extern "C" void module_register();
-void module_register() { GSC_MODULE_REGISTER_C(biflow_router); }
+QBOX_MODULE_EXPOSE(biflow_router)

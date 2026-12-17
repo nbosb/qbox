@@ -10,7 +10,6 @@
 
 #include <systemc>
 #include <cci_configuration>
-#include <module_factory_registery.h>
 #include <device.h>
 #include <ports/target.h>
 #include <ports/qemu-initiator-signal-socket.h>
@@ -41,7 +40,5 @@ public:
         irq_out.init_sbd(sbd, 0);
     }
 };
-
-extern "C" void module_register();
 
 #endif

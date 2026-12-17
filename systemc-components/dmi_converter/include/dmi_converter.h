@@ -16,7 +16,6 @@
 #include <tlm_utils/simple_target_socket.h>
 #include <tlm_utils/multi_passthrough_initiator_socket.h>
 #include <tlm_utils/multi_passthrough_target_socket.h>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 #include <map>
 #include <string>
@@ -309,7 +308,5 @@ private:
     std::map<uint64_t, tlm::tlm_dmi> m_dmi_cache;
 };
 } // namespace gs
-
-extern "C" void module_register();
 
 #endif

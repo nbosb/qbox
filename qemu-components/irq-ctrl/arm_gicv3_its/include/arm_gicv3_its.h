@@ -8,7 +8,6 @@
 #ifndef _LIBQBOX_COMPONENTS_ARM_GICV3_ITS_H
 #define _LIBQBOX_COMPONENTS_ARM_GICV3_ITS_H
 
-#include <module_factory_registery.h>
 #include "arm_gicv3.h"
 #include <string>
 #include <sstream>
@@ -47,7 +46,5 @@ public:
         mem.init(sbd, 0);
     }
 };
-
-extern "C" void module_register();
 
 #endif

@@ -13,8 +13,6 @@
 
 #include <libqemu-cxx/target/riscv.h>
 
-#include <module_factory_registery.h>
-
 #include <libgssync.h>
 
 #include <cpu.h>
@@ -61,5 +59,3 @@ public:
 
     // properties to be set from main.cc
 };
-
-extern "C" void module_register();

@@ -12,7 +12,6 @@
 #include <string>
 #include <cassert>
 
-#include <module_factory_registery.h>
 #include <device.h>
 
 #include <ports/target.h>
@@ -67,7 +66,5 @@ public:
         }
     }
 };
-
-extern "C" void module_register();
 
 #endif

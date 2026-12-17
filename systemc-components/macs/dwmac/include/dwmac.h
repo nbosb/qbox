@@ -20,7 +20,6 @@
 #include "macs/phy.h"
 
 #include <tlm_sockets_buswidth.h>
-#include <module_factory_registery.h>
 
 #include <deque>
 
@@ -533,5 +532,3 @@ public:
 
     virtual void payload_recv(Payload& frame);
 };
-
-extern "C" void module_register();

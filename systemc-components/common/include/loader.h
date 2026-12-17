@@ -11,11 +11,11 @@
 #include <fstream>
 
 #include <cci_configuration>
+#include <cciutils.h>
 #include <systemc>
 #include <tlm>
 #include <tlm_utils/simple_initiator_socket.h>
 #include <scp/report.h>
-#include <module_factory_registery.h>
 #include <ports/target-signal-socket.h>
 #include <tlm_sockets_buswidth.h>
 
@@ -509,5 +509,4 @@ public:
 };
 } // namespace gs
 
-extern "C" void module_register();
 #endif

@@ -12,7 +12,6 @@
 #include <cci_configuration>
 #include <cciutils.h>
 #include <scp/report.h>
-#include <module_factory_registery.h>
 #include <ports/target-signal-socket.h>
 #include <ports/initiator-signal-socket.h>
 #include <module_factory_container.h>
@@ -51,7 +50,5 @@ protected:
     std::map<std::string, std::string> m_socket_redirects;
 };
 } // namespace gs
-
-extern "C" void module_register();
 
 #endif

@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <global_peripheral_initiator.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(global_peripheral_initiator, sc_core::sc_object*, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(global_peripheral_initiator, sc_core::sc_object*, sc_core::sc_object*)

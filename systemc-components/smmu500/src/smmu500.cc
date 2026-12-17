@@ -16,6 +16,7 @@
 INCBIN(ZipArchive_smmu500_, __FILE__ "_config.zip");
 
 #include "smmu500.h"
+#include <module_factory_registry.h>
 
 namespace {
 
@@ -291,8 +292,5 @@ template class smmu500<32>;
 typedef gs::smmu500<> smmu500;
 typedef gs::smmu500_tbu<> smmu500_tbu;
 
-void module_register()
-{
-    GSC_MODULE_REGISTER_C(smmu500);
-    GSC_MODULE_REGISTER_C(smmu500_tbu, sc_core::sc_object*);
-}
+QBOX_MODULE_EXPOSE(smmu500)
+QBOX_MODULE_EXPOSE(smmu500_tbu, sc_core::sc_object*)

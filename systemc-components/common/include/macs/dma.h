@@ -7,7 +7,6 @@
 
 #pragma once
 #include <tlm_sockets_buswidth.h>
-#include <module_factory_registery.h>
 
 class dma : public sc_core::sc_module
 {

@@ -7,5 +7,6 @@
  */
 
 #include "pub.h"
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(pub); }
+QBOX_MODULE_EXPOSE(pub)

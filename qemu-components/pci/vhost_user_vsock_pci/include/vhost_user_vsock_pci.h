@@ -12,8 +12,6 @@
 #include <libgssync.h>
 #include <qemu-instance.h>
 
-#include <module_factory_registery.h>
-
 #include <qemu_gpex.h>
 #include <cstring>
 #include <errno.h>
@@ -98,5 +96,3 @@ private:
         }
     }
 };
-
-extern "C" void module_register();

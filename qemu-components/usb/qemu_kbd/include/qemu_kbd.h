@@ -8,8 +8,6 @@
 #ifndef _LIBQBOX_COMPONENTS_USB_KBD_H
 #define _LIBQBOX_COMPONENTS_USB_KBD_H
 
-#include <module_factory_registery.h>
-
 #include <qemu_xhci.h>
 
 class qemu_kbd : public qemu_xhci::Device
@@ -25,5 +23,4 @@ public:
     }
 };
 
-extern "C" void module_register();
 #endif

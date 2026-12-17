@@ -13,7 +13,6 @@
 #include <string_view>
 
 #include <libgssync.h>
-#include <module_factory_registery.h>
 
 #include <libqemu/libqemu.h>
 #include <qemu-instance.h>
@@ -151,7 +150,5 @@ public:
 
     const std::vector<qemu::SDL2Console>* get_sdl2_consoles() const;
 };
-
-extern "C" void module_register();
 
 #endif // _LIBQBOX_COMPONENTS_DISPLAY_H

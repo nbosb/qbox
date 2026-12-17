@@ -285,6 +285,7 @@ set(systemc_srcs
     systemc-components/common/src/uutils.cc
     systemc-components/common/src/memory_services.cc
     systemc-components/common/src/module_factory_container.cc
+    systemc-components/common/src/remote.cc
     systemc-components/common/src/zip_loader.cc
     systemc-components/common/src/dtb_loader.cc
     systemc-components/common/src/reg_model_maker.cc
@@ -325,6 +326,7 @@ if (NOT WITHOUT_QEMU)
             qemu-components/common/src/libqemu-cxx/target/microblaze.cc
             qemu-components/common/src/libqemu-cxx/target-info.cc
             qemu-components/common/src/dmi_utils.cc
+            qemu-components/common/src/qemu-instance.cc
             qemu-components/common/src/qemu-instance-order.cc
         )
 endif()
@@ -483,6 +485,12 @@ if (NOT DEFINED GS_ONLY)
 endif()
 
 target_link_libraries(qbox-common INTERFACE ${PROJECT_NAME})
+
+if(WIN32)
+    # The module factory symbols (qbox_create_<T>) are __declspec(dllexport). As soon as one symbol is explicitly
+    # exported, the MinGW linkers stop exporting everything else, so export all symbols explicitly.
+    target_link_options(${PROJECT_NAME} PRIVATE -Wl,--export-all-symbols)
+endif()
 
 if(NOT WITHOUT_QEMU)
     add_subdirectory(qemu-components)

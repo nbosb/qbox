@@ -11,7 +11,6 @@
 #include <systemc>
 #include <tlm>
 #include <scp/report.h>
-#include <module_factory_registery.h>
 #include <cciutils.h>
 #include <sstream>
 #include <functional>
@@ -155,5 +154,4 @@ public:
     sc_core::sc_vector<fss_control_binder> control_binder;
 };
 } // namespace gs
-extern "C" void module_register();
 #endif

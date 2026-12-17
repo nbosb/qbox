@@ -13,7 +13,6 @@
 #include <cci_configuration>
 
 #include <libqemu-cxx/target/riscv.h>
-#include <module_factory_registery.h>
 
 #include <ports/target.h>
 #include <device.h>
@@ -52,5 +51,3 @@ public:
         socket.init(qemu::SysBusDevice(m_dev), 0);
     }
 };
-
-extern "C" void module_register();

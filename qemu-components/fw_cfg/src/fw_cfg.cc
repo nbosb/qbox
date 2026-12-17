@@ -8,5 +8,6 @@
 #include <systemc>
 
 #include "fw_cfg.h"
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(fw_cfg, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(fw_cfg, sc_core::sc_object*)

@@ -7,7 +7,7 @@
 #include <systemc>
 
 #include <python_binder.h>
-#include <module_factory_registery.h>
+#include <module_factory_registry.h>
 #include <pybind11/stl.h>
 #include <pybind11/embed.h>
 #include <pybind11/functional.h>
@@ -688,4 +688,4 @@ template class python_binder<64>;
 } // namespace gs
 typedef gs::python_binder<32> python_binder;
 
-void module_register() { GSC_MODULE_REGISTER_C(python_binder); }
+QBOX_MODULE_EXPOSE(python_binder)

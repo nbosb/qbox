@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <loop_back_backend.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(loop_back_backend); }
+QBOX_MODULE_EXPOSE(loop_back_backend)

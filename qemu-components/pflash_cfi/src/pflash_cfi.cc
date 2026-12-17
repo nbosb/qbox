@@ -8,5 +8,6 @@
 #include <systemc>
 
 #include "pflash_cfi.h"
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(pflash_cfi, sc_core::sc_object*, uint8_t); }
+QBOX_MODULE_EXPOSE(pflash_cfi, sc_core::sc_object*, uint8_t)

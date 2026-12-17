@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <plic-sifive.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(plic_sifive, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(plic_sifive, sc_core::sc_object*)

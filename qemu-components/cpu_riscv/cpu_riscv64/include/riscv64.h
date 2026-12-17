@@ -15,7 +15,6 @@
 #include <libqemu-cxx/target/riscv.h>
 
 #include <libgssync.h>
-#include <module_factory_registery.h>
 
 #include <cpu.h>
 
@@ -119,5 +118,3 @@ public:
     {
     }
 };
-
-extern "C" void module_register();

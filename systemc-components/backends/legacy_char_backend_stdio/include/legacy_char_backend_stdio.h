@@ -13,7 +13,6 @@
 #ifndef WIN32
 #include <async_event.h>
 #include <uutils.h>
-#include <module_factory_registery.h>
 #include <queue>
 #include <signal.h>
 #include <termios.h>
@@ -158,4 +157,3 @@ public:
         if (rcv_thread_id->joinable()) rcv_thread_id->join();
     }
 };
-extern "C" void module_register();

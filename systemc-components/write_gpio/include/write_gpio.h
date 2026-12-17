@@ -13,7 +13,6 @@
 #include <scp/report.h>
 #include <tlm>
 #include <cciutils.h>
-#include <module_factory_registery.h>
 #include <ports/multiinitiator-signal-socket.h>
 
 namespace gs {
@@ -37,7 +36,5 @@ public:
     void before_end_of_elaboration() {}
 };
 } // namespace gs
-
-extern "C" void module_register();
 
 #endif // write_gpio_H

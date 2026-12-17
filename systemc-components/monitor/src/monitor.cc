@@ -29,7 +29,7 @@ platform["monitor_0"] = {
 #undef WIN32_LEAN_AND_MEAN
 #endif
 #include "monitor.h"
-#include <module_factory_registery.h>
+#include <module_factory_registry.h>
 #include <router_if.h>
 #include <vector>
 #include <functional>
@@ -453,4 +453,4 @@ template class monitor<32>;
 template class monitor<64>;
 } // namespace gs
 typedef gs::monitor<32> monitor;
-void module_register() { GSC_MODULE_REGISTER_C(monitor); }
+QBOX_MODULE_EXPOSE(monitor)

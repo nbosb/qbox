@@ -39,109 +39,6 @@ public:
 };
 
 /**
- * @brief Basic function container for CCI
- * Packing and unpacking are not supported
- *
- * @tparam templated over any function T(U...)
- */
-template <typename, typename... U>
-class cci_function; // undefined
-template <typename T, typename... U>
-class cci_function<T(U...)> : public std::function<T(U...)>
-{
-    using std::function<T(U...)>::function;
-
-public:
-    // add operater== as required by CCI
-    bool operator==(const cci_function& rhs) const
-    {
-        assert(false);
-        return false;
-    }
-};
-
-/**
- * @brief sc_module constructor container for CCI
- * This uses the CCI Function container, and the FactoryMaker in order to parameterise the constructor and maintain type
- * safety The actual parameters will be extracted (in a type safe manor) from a CCI list
- */
-class cci_constructor_vl : public std::function<sc_core::sc_module*(sc_core::sc_module_name, cci::cci_value_list)>
-{
-    using std::function<sc_core::sc_module*(sc_core::sc_module_name, cci::cci_value_list)>::function;
-
-    /* local 'apply' helper */
-    template <typename _T, typename... U, size_t... I>
-    static _T* new_t(sc_core::sc_module_name name, std::tuple<U...> tuple, std::index_sequence<I...>)
-    {
-        (void)tuple; // mark tupal as used for older compilers.
-        return new _T(name, std::get<I>(tuple)...);
-    }
-
-    template <typename... U>
-    static std::tuple<U...> convert_arguments(sc_core::sc_module_name name, cci::cci_value_list values)
-    {
-        int n = 0;
-        try {
-            return { values[n++].get<U>()... };
-        } catch (...) {
-            SC_REPORT_ERROR("GS CCI UTILS", ("CCI argument types dont match for module " + std::string(name)).c_str());
-            throw;
-        }
-    }
-
-public:
-    /**
-     * @brief The FactoryMaker carries the type infomation into the constructor functor.
-     *
-     * @tparam Templated over T(U..)
-     */
-    template <typename T, typename... U>
-    class FactoryMaker
-    {
-    public:
-        const char* type;
-        FactoryMaker<T, U...>(const char* _t): type(_t) {}
-    };
-
-    const char* type = ""; // maintain a string representation of the type.
-    bool m_is_container = false;
-
-    bool is_container() const { return m_is_container; }
-
-    /**
-     * @brief Construct a new cci constructor vl object
-     * The FactoryMaker carries the type info into this constructor
-     * If the cci params can not be converted to the correct types (or the
-     * number of params is incorrect), the constructor generates errors.
-     * @tparam templated over T(U..)
-     */
-    template <typename _T, typename... U>
-    cci_constructor_vl(FactoryMaker<_T, U...> fm)
-        : std::function<sc_core::sc_module*(sc_core::sc_module_name name, cci::cci_value_list v)>(
-              [](sc_core::sc_module_name name, cci::cci_value_list v) -> sc_core::sc_module* {
-                  if (sizeof...(U) != v.size()) {
-                      SC_REPORT_ERROR("GS CCI UTILS",
-                                      ("Wrong number of CCI arguments for module " + std::string(name)).c_str());
-                      return nullptr;
-                  }
-                  auto tuple = convert_arguments<U...>(name, std::move(v));
-                  auto is = std::make_index_sequence<sizeof...(U)>{};
-                  return new_t<_T, U...>(name, std::move(tuple), is);
-              })
-    {
-        type = fm.type;
-        m_is_container = std::is_base_of_v<container_module, _T>;
-    }
-
-    // add operater== as required by CCI
-    bool operator==(const cci_constructor_vl& rhs) const
-    {
-        SCP_FATAL("cciutils.operator") << "Operator required by CCI";
-        return false;
-    }
-};
-
-/**
  * @brief Helper function to find a sc_object by fully qualified name
  *  throws SC_ERROR if nothing found.
  * @param m     current parent object (use null to start from the top)
@@ -353,8 +250,6 @@ protected:
 
     std::unordered_set<std::string> m_initialized;
     std::function<void(std::string)> m_uninitialized_cb;
-
-    friend class cci_value_converter<ConfigurableBroker>;
 
     // convenience function for constructor
     cci_broker_if& get_parent_broker()
@@ -850,53 +745,6 @@ std::vector<T> cci_get_vector(cci::cci_broker_handle broker, const std::string b
 }
 
 } // namespace gs
-
-/**
- * @brief Provide support for sc_core::sc_object as a CCI param, based on their fully qualified name
- *
- */
-template <>
-struct cci::cci_value_converter<sc_core::sc_object*> {
-    typedef sc_core::sc_object* type;
-    static bool pack(cci::cci_value::reference dst, type const& src)
-    {
-        dst.set_string(src->name());
-        return true;
-    }
-    static bool unpack(type& dst, cci::cci_value::const_reference src)
-    {
-        if (!src.is_string()) {
-            return false;
-        }
-        std::string name;
-        if (!src.try_get(name)) {
-            return false;
-        }
-        sc_assert(name[0] == '&');
-        dst = gs::find_sc_obj(nullptr, name.substr(1));
-        return true;
-    }
-};
-
-/**
- * @brief CCI value converted
- * notice that NO conversion is provided.
- *
- */
-template <typename T, typename... U>
-struct cci::cci_value_converter<gs::cci_function<T(U...)>> {
-    typedef gs::cci_function<T(U...)> type;
-    static bool pack(cci::cci_value::reference dst, type const& src)
-    {
-        // unimplemented
-        return false;
-    }
-    static bool unpack(type& dst, cci::cci_value::const_reference src)
-    {
-        // unimplemented
-        return false;
-    }
-};
 
 template <>
 struct cci::cci_value_converter<gs::ConfigurableBroker*> {

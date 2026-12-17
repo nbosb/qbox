@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <riscv-aclint-mtimer.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(riscv_aclint_mtimer, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(riscv_aclint_mtimer, sc_core::sc_object*)

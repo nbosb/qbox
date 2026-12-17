@@ -6,6 +6,6 @@
  */
 
 #include <i2c_multi_slave_backend.h>
-#include <module_factory_registery.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(i2c_multi_slave_backend); }
+QBOX_MODULE_EXPOSE(i2c_multi_slave_backend)

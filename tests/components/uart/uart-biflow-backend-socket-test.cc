@@ -15,6 +15,7 @@
  */
 
 #include <systemc>
+#include <cciutils.h>
 
 #include "uart-pl011.h"
 

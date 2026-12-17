@@ -14,7 +14,6 @@
 
 #include <libqemu-cxx/target/hexagon.h>
 
-#include <module_factory_registery.h>
 #include <libgssync.h>
 
 #include <cpu.h>
@@ -164,5 +163,3 @@ public:
     cci::cci_param<bool> p_coproc2_present;
     cci::cci_param<uint32_t> p_hvx_contexts;
 };
-
-extern "C" void module_register();

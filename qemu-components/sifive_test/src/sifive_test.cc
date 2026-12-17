@@ -8,5 +8,6 @@
 #include <systemc>
 
 #include <sifive_test.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(sifive_test, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(sifive_test, sc_core::sc_object*)

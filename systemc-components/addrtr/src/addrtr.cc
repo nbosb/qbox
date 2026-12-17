@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include "addrtr.h"
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(addrtr); }
+QBOX_MODULE_EXPOSE(addrtr)

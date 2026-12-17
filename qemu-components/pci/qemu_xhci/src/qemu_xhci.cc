@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <qemu_xhci.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(qemu_xhci, sc_core::sc_object*, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(qemu_xhci, sc_core::sc_object*, sc_core::sc_object*)

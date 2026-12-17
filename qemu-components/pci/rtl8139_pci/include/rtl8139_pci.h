@@ -13,8 +13,6 @@
 #include <libgssync.h>
 #include <qemu-instance.h>
 
-#include <module_factory_registery.h>
-
 #include <qemu_gpex.h>
 
 class rtl8139_pci : public qemu_gpex::Device
@@ -54,7 +52,5 @@ public:
         m_dev.set_prop_str("romfile", "");
     }
 };
-
-extern "C" void module_register();
 
 #endif

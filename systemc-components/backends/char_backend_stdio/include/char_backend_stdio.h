@@ -16,7 +16,6 @@
 #include <async_event.h>
 #include <uutils.h>
 #include <ports/biflow-socket.h>
-#include <module_factory_registery.h>
 #include <queue>
 #include <signal.h>
 #include <regex>
@@ -359,5 +358,4 @@ public:
         tty_reset();
     }
 };
-extern "C" void module_register();
 #endif

@@ -13,7 +13,6 @@
 #include <scp/report.h>
 #include <tlm>
 #include <cciutils.h>
-#include <module_factory_registery.h>
 #include "aoss_pmic_arb_pmic_arb_core_gen.h"
 #include <ports/multiinitiator-signal-socket.h>
 /**
@@ -82,7 +81,5 @@ public:
     }
 };
 } // namespace quic
-
-extern "C" void module_register();
 
 #endif // aoss_pmic_arb_pmic_arb_core_H

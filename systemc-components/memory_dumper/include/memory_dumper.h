@@ -16,7 +16,6 @@
 #include <tlm_utils/simple_target_socket.h>
 #include <gs_memory.h>
 #include <cciutils.h>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 
 namespace gs {
@@ -154,5 +153,4 @@ void memorydumper_tgr_helper()
 
 } // namespace gs
 
-extern "C" void module_register();
 #endif

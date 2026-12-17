@@ -9,7 +9,6 @@
 #define _LIBQBOX_COMPONENTS_PFLASH_CFI_H
 
 #include <cci_configuration>
-#include <module_factory_registery.h>
 #include <qemu-instance.h>
 #include <device.h>
 #include <ports/target.h>
@@ -148,7 +147,5 @@ public:
         socket.init(sbd, 0);
     }
 };
-
-extern "C" void module_register();
 
 #endif

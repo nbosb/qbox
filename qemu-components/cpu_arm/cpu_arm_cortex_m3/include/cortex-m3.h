@@ -10,7 +10,6 @@
 
 #include <libqemu-cxx/target/aarch64.h>
 
-#include <module_factory_registery.h>
 #include <arm.h>
 #include <ports/qemu-target-signal-socket.h>
 
@@ -35,5 +34,3 @@ public:
     void before_end_of_elaboration() override;
     void end_of_elaboration() override;
 };
-
-extern "C" void module_register();

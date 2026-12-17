@@ -19,7 +19,6 @@
 #include "router/include/router.h"
 #include "remote.h"
 #include "pass/include/pass.h"
-#include <module_factory_registery.h>
 
 class RemoteCPU : public sc_core::sc_module
 {
@@ -59,5 +58,4 @@ private:
     nvic_armv7m m_nvic;
     cpu_arm_cortexM55 m_cpu;
 };
-GSC_MODULE_REGISTER(RemoteCPU, sc_core::sc_object*);
 #endif

@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <clic-riscv.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(clic_riscv, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(clic_riscv, sc_core::sc_object*)

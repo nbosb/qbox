@@ -17,7 +17,6 @@
 #include <tlm_utils/multi_passthrough_initiator_socket.h>
 #include <tlm_utils/multi_passthrough_target_socket.h>
 #include <cciutils.h>
-#include <module_factory_registery.h>
 #include <module_factory_container.h>
 #include <tlm_sockets_buswidth.h>
 #include <router_if.h>
@@ -422,5 +421,4 @@ private:
 };
 } // namespace gs
 
-extern "C" void module_register();
 #endif

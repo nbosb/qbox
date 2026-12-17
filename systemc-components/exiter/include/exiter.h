@@ -13,7 +13,6 @@
 #include "tlm.h"
 #include "tlm_utils/simple_target_socket.h"
 #include <tlm_sockets_buswidth.h>
-#include <module_factory_registery.h>
 
 /**
  * @brief exiter: sc_module that when writen to, exits !
@@ -56,7 +55,5 @@ public:
             socket.register_b_transport(this, &exiter::b_transport);
         }
 };
-
-extern "C" void module_register();
 
 #endif //  EXITER_H

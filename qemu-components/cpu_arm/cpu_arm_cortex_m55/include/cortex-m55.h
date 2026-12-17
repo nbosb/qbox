@@ -11,7 +11,6 @@
 
 #include <libqemu-cxx/target/aarch64.h>
 
-#include <module_factory_registery.h>
 #include <ports/qemu-target-signal-socket.h>
 #include <irq-ctrl/armv7m_nvic/include/armv7m-nvic.h>
 #include <arm.h>
@@ -83,5 +82,3 @@ public:
         irq_in.init(m_dev, 0);
     }
 };
-
-extern "C" void module_register();

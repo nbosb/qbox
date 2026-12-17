@@ -8,8 +8,6 @@
 #ifndef _LIBQBOX_COMPONENTS_USB_TABLET_H
 #define _LIBQBOX_COMPONENTS_USB_TABLET_H
 
-#include <module_factory_registery.h>
-
 #include <qemu_xhci.h>
 
 /// @brief Tablet touch device (mouse)
@@ -27,5 +25,4 @@ public:
     }
 };
 
-extern "C" void module_register();
 #endif

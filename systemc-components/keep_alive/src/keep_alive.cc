@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <keep_alive.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(keep_alive); }
+QBOX_MODULE_EXPOSE(keep_alive)

@@ -16,7 +16,6 @@
 #include <ports/target-signal-socket.h>
 #include <async_event.h>
 #include <ports/biflow-socket.h>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 #include "qupv3_qupv3_se_wrapper_se0_gen.h"
 
@@ -61,5 +60,4 @@ protected:
 };
 } // namespace quic
 /* clang-format on */
-extern "C" void module_register();
 #endif // qupv3_qupv3_se_wrapper_se0_H

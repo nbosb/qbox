@@ -7,7 +7,8 @@
 #include <systemc>
 
 #include <memory_dumper.h>
+#include <module_factory_registry.h>
 
 typedef gs::memory_dumper<> memory_dumper;
 
-void module_register() { GSC_MODULE_REGISTER_C(memory_dumper); }
+QBOX_MODULE_EXPOSE(memory_dumper)

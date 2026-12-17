@@ -7,7 +7,8 @@
 #include <systemc>
 
 #include "gs_memory.h"
+#include <module_factory_registry.h>
 
 typedef gs::gs_memory<> gs_memory;
 
-void module_register() { GSC_MODULE_REGISTER_C(gs_memory); }
+QBOX_MODULE_EXPOSE(gs_memory)

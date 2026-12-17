@@ -20,7 +20,6 @@
 #include <scp/report.h>
 
 #include <libgsutils.h>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 
 /**
@@ -207,7 +206,5 @@ public:
 
     virtual ~addrtr() {}
 };
-
-extern "C" void module_register();
 
 #endif

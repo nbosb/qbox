@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <timeprinter.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(timeprinter); }
+QBOX_MODULE_EXPOSE(timeprinter)

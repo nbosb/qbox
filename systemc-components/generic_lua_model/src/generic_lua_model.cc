@@ -5,6 +5,7 @@
  */
 
 #include "generic_lua_model.h"
+#include <module_factory_registry.h>
 
 namespace gs {
 
@@ -539,4 +540,4 @@ void generic_lua_model::target_signal_cb(int id, bool value)
 }
 } // namespace gs
 typedef gs::generic_lua_model generic_lua_model;
-void module_register() { GSC_MODULE_REGISTER_C(generic_lua_model, sc_core::sc_object*, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(generic_lua_model, sc_core::sc_object*, sc_core::sc_object*)

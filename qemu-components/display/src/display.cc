@@ -8,6 +8,7 @@
 #include <systemc>
 
 #include <display.h>
+#include <module_factory_registry.h>
 
 MainThreadQemuDisplay::~MainThreadQemuDisplay()
 {
@@ -301,4 +302,4 @@ const std::vector<qemu::SDL2Console>* display::get_sdl2_consoles() const
 #endif
 }
 
-void module_register() { GSC_MODULE_REGISTER_C(display, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(display, sc_core::sc_object*)

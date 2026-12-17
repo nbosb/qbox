@@ -17,7 +17,6 @@
 #include <ports/initiator-signal-socket.h>
 #include <async_event.h>
 #include <ports/biflow-socket.h>
-#include <module_factory_registery.h>
 #include <scp/report.h>
 #include <tlm_sockets_buswidth.h>
 
@@ -368,5 +367,3 @@ public:
 
     ~Pl011() { delete s; }
 };
-
-extern "C" void module_register();

@@ -11,7 +11,6 @@
 #include <systemc>
 #include <tlm>
 #include <cci_configuration>
-#include <module_factory_registery.h>
 #include <qemu-instance.h>
 #include <device.h>
 #include <libqemu/libqemu.h>
@@ -44,7 +43,5 @@ public:
         QemuDevice::end_of_elaboration();
     }
 };
-
-extern "C" void module_register();
 
 #endif

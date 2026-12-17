@@ -18,8 +18,6 @@
 #include <virtio/virtio-mmio.h>
 #include <qemu-instance.h>
 
-#include <module_factory_registery.h>
-
 class virtio_mmio_net : public QemuVirtioMMIO
 {
 private:
@@ -51,5 +49,3 @@ public:
         m_dev.set_prop_str("netdev", netdev_id.c_str());
     }
 };
-
-extern "C" void module_register();

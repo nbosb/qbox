@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include "uart-pl011.h"
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(Pl011); }
+QBOX_MODULE_EXPOSE(Pl011)

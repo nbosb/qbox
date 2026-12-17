@@ -26,7 +26,6 @@
 #include <async_event.h>
 #include <uutils.h>
 #include <ports/biflow-socket.h>
-#include <module_factory_registery.h>
 
 using asio::ip::tcp;
 class char_backend_socket : public sc_core::sc_module
@@ -318,5 +317,4 @@ public:
         }
     }
 };
-extern "C" void module_register();
 #endif

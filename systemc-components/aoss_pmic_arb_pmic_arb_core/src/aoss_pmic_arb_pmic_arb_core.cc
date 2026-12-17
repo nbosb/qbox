@@ -16,6 +16,7 @@ INCBIN(ZipArchive_aoss_pmic_arb_pmic_arb_core_, __FILE__ "_config.zip");
 
 #include "aoss_pmic_arb_pmic_arb_core.h"
 #include <zip.h>
+#include <module_factory_registry.h>
 
 namespace quic {
 
@@ -51,4 +52,4 @@ aoss_pmic_arb_pmic_arb_core::aoss_pmic_arb_pmic_arb_core(sc_core::sc_module_name
 
 typedef quic::aoss_pmic_arb_pmic_arb_core aoss_pmic_arb_pmic_arb_core;
 
-void module_register() { GSC_MODULE_REGISTER_C(aoss_pmic_arb_pmic_arb_core, sc_core::sc_object*, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(aoss_pmic_arb_pmic_arb_core, sc_core::sc_object*, sc_core::sc_object*)

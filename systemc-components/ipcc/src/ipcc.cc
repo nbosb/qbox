@@ -8,5 +8,6 @@
 #include <systemc>
 
 #include "ipcc.h"
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(ipcc); }
+QBOX_MODULE_EXPOSE(ipcc)

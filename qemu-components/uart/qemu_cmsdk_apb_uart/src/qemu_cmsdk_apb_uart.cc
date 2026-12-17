@@ -7,6 +7,7 @@
 #include <systemc>
 
 #include <qemu_cmsdk_apb_uart.h>
+#include <module_factory_registry.h>
 
 qemu_cmsdk_apb_uart::qemu_cmsdk_apb_uart(const sc_core::sc_module_name& name, sc_core::sc_object* o)
     : qemu_cmsdk_apb_uart(name, *(dynamic_cast<QemuInstance*>(o)))
@@ -57,4 +58,4 @@ void qemu_cmsdk_apb_uart::end_of_elaboration()
     uartint.init_sbd(sbd, 4);
 }
 
-void module_register() { GSC_MODULE_REGISTER_C(qemu_cmsdk_apb_uart, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(qemu_cmsdk_apb_uart, sc_core::sc_object*)

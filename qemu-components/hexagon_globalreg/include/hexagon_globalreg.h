@@ -10,7 +10,6 @@
 
 #include <device.h>
 #include <qemu-instance.h>
-#include <module_factory_registery.h>
 #include <libqemu-cxx/target/hexagon.h>
 #include <qemu_hexagon_qtimer.h>
 #include <hexagon-l2vic.h>
@@ -83,7 +82,5 @@ public:
         }
     }
 };
-
-extern "C" void module_register();
 
 #endif //_LIBQBOX_COMPONENTS_HEXAGON_GLOBALREG_INITIATOR_H

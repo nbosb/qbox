@@ -10,7 +10,6 @@
 #include "csr_gen.h"
 #include <cci_configuration>
 #include <cciutils.h>
-#include <module_factory_registery.h>
 #include <scp/report.h>
 #include <systemc>
 #include <tlm>
@@ -57,7 +56,5 @@ public:
     }
 };
 } // namespace quic
-
-extern "C" void module_register();
 
 #endif // csr_H

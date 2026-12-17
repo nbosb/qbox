@@ -12,7 +12,6 @@
 #include <cci_configuration>
 
 #include <libgssync.h>
-#include <module_factory_registery.h>
 
 #include <qemu-instance.h>
 
@@ -61,7 +60,5 @@ public:
         irq_out.init_sbd(sbd, 0);
     }
 };
-
-extern "C" void module_register();
 
 #endif

@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <opencores_eth.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(opencores_eth, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(opencores_eth, sc_core::sc_object*)

@@ -7,6 +7,7 @@
 
 #include <systemc>
 #include <vnc.h>
+#include <module_factory_registry.h>
 
 vnc::vnc(const sc_core::sc_module_name& name, sc_core::sc_object* gpu)
     : sc_module(name)
@@ -109,4 +110,4 @@ void vnc::initialize()
     m_gpu->get_qemu_inst().set_vnc_args(m_qemu_opts);
 }
 
-void module_register() { GSC_MODULE_REGISTER_C(vnc, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(vnc, sc_core::sc_object*)

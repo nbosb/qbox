@@ -8,7 +8,6 @@
 #ifndef _LIBQBOX_COMPONENTS_UFS_LU_H
 #define _LIBQBOX_COMPONENTS_UFS_LU_H
 
-#include <module_factory_registery.h>
 #include "ufs.h"
 #include <string>
 #include <sstream>
@@ -47,7 +46,5 @@ public:
         _ufs->add_device(*this);
     }
 };
-
-extern "C" void module_register();
 
 #endif

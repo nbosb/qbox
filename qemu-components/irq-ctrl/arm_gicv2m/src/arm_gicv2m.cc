@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <arm_gicv2m.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(arm_gicv2m, sc_core::sc_object*, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(arm_gicv2m, sc_core::sc_object*, sc_core::sc_object*)

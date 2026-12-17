@@ -8,6 +8,7 @@
 #include <virtio_gpu_qnn_pci.h>
 
 #include <libqemu/config-host.h>
+#include <module_factory_registry.h>
 
 virtio_gpu_qnn_pci::virtio_gpu_qnn_pci(const sc_core::sc_module_name& name, sc_core::sc_object* o,
                                        sc_core::sc_object* t)
@@ -39,4 +40,4 @@ void virtio_gpu_qnn_pci::before_end_of_elaboration()
 #endif // NOT __APPLE__
 }
 
-void module_register() { GSC_MODULE_REGISTER_C(virtio_gpu_qnn_pci, sc_core::sc_object*, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(virtio_gpu_qnn_pci, sc_core::sc_object*, sc_core::sc_object*)

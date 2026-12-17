@@ -8,7 +8,8 @@
 #include <systemc>
 
 #include "pll.h"
+#include <module_factory_registry.h>
 
 typedef gs::pll<> pll;
 
-void module_register() { GSC_MODULE_REGISTER_C(pll); }
+QBOX_MODULE_EXPOSE(pll)

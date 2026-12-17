@@ -14,6 +14,7 @@ INCBIN(ZipArchive_csr_, __FILE__ "_config.zip");
 
 #include "csr.h"
 #include <zip.h>
+#include <module_factory_registry.h>
 
 namespace quic {
 
@@ -44,4 +45,4 @@ csr::csr(sc_core::sc_module_name _name)
 
 typedef quic::csr csr;
 
-void module_register() { GSC_MODULE_REGISTER_C(csr); }
+QBOX_MODULE_EXPOSE(csr)

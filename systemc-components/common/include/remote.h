@@ -24,7 +24,6 @@
 #include <ports/initiator-signal-socket.h>
 #include <ports/target-signal-socket.h>
 #include <tlm-extensions/shmem_extension.h>
-#include <module_factory_registery.h>
 #include <module_factory_container.h>
 #include <iomanip>
 #include <unistd.h>
@@ -1342,10 +1341,7 @@ public:
 };
 
 } // namespace gs
-// need to be register without the dynamic library feature because of the order of execution of the code.
 typedef gs::LocalPass<> LocalPass;
 typedef gs::RemotePass<> RemotePass;
-GSC_MODULE_REGISTER(LocalPass);
-GSC_MODULE_REGISTER(RemotePass);
 
 #endif

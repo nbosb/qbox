@@ -7,7 +7,8 @@
 #include <systemc>
 
 #include <realtimelimiter.h>
+#include <module_factory_registry.h>
 
 typedef gs::realtimelimiter realtimelimiter;
 
-void module_register() { GSC_MODULE_REGISTER_C(realtimelimiter); }
+QBOX_MODULE_EXPOSE(realtimelimiter)

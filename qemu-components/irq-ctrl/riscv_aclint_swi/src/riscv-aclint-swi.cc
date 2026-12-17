@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <riscv-aclint-swi.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(riscv_aclint_swi, sc_core::sc_object*, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(riscv_aclint_swi, sc_core::sc_object*, sc_core::sc_object*)

@@ -155,5 +155,3 @@ public:
         sensitive << update_ev;
     }
 };
-
-extern "C" void module_register();

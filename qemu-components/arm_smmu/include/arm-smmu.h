@@ -14,8 +14,6 @@
 
 #include <cci_configuration>
 
-#include <module_factory_registery.h>
-
 #include <device.h>
 #include <ports/initiator.h>
 #include <ports/target.h>
@@ -151,7 +149,5 @@ public:
 
     virtual void initiator_async_run(qemu::Cpu::AsyncJobFn job) override {}
 };
-
-extern "C" void module_register();
 
 #endif

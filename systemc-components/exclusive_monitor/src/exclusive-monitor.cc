@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <exclusive-monitor.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(exclusive_monitor); }
+QBOX_MODULE_EXPOSE(exclusive_monitor)

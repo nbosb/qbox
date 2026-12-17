@@ -11,7 +11,6 @@
 
 #include <cci_configuration>
 
-#include <module_factory_registery.h>
 #include <libgssync.h>
 
 #include <qemu_gpex.h>
@@ -69,7 +68,5 @@ public:
 
     void gpex_realize(qemu::Bus& bus) override { qemu_gpex::Device::gpex_realize(bus); }
 };
-
-extern "C" void module_register();
 
 #endif

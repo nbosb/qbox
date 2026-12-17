@@ -15,7 +15,6 @@
 
 #include <runonsysc.h>
 #include <tlm_sockets_buswidth.h>
-#include <module_factory_registery.h>
 
 namespace gs {
 class inlinesync : public sc_core::sc_module

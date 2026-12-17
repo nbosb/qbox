@@ -22,7 +22,6 @@
 #include <ports/qemu-initiator-signal-socket.h>
 #include <ports/qemu-target-signal-socket.h>
 #include <qemu-instance.h>
-#include <module_factory_registery.h>
 
 class arm_gicv3 : public QemuDevice
 {
@@ -174,5 +173,4 @@ public:
     }
 };
 
-extern "C" void module_register();
 #endif

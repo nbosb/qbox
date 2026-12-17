@@ -8,8 +8,6 @@
 #ifndef _LIBQBOX_COMPONENTS_VIRTIO_MOUSE_PCI_H
 #define _LIBQBOX_COMPONENTS_VIRTIO_MOUSE_PCI_H
 
-#include <module_factory_registery.h>
-
 #include <qemu_gpex.h>
 
 /// @brief This class wraps the qemu's Virt-IO Mouse PCI.
@@ -27,7 +25,5 @@ public:
         gpex->add_device(*this);
     }
 };
-
-extern "C" void module_register();
 
 #endif // _LIBQBOX_COMPONENTS_VIRTIO_MOUSE_PCI_H

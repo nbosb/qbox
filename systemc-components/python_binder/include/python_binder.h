@@ -269,6 +269,4 @@ extern template class python_binder<64>;
 
 } // namespace gs
 
-extern "C" void module_register();
-
 #endif

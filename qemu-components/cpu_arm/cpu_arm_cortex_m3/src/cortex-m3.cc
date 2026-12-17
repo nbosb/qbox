@@ -8,6 +8,7 @@
 #include "armv7m-nvic.h"
 
 #include <cortex-m3.h>
+#include <module_factory_registry.h>
 
 cpu_arm_cortexM3::cpu_arm_cortexM3(const sc_core::sc_module_name& name, sc_core::sc_object* inst)
     : cpu_arm_cortexM3(name, *(dynamic_cast<QemuInstance*>(inst)))
@@ -60,4 +61,4 @@ void cpu_arm_cortexM3::end_of_elaboration()
     }
 }
 
-void module_register() { GSC_MODULE_REGISTER_C(cpu_arm_cortexM3, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(cpu_arm_cortexM3, sc_core::sc_object*)

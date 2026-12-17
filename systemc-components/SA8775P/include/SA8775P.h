@@ -13,7 +13,6 @@
 #include <scp/report.h>
 #include <tlm>
 #include <cciutils.h>
-#include <module_factory_registery.h>
 #include <ports/target-signal-socket.h>
 #include <reg_model_maker/reg_model_maker.h>
 #include <SA8775P_gen.h>
@@ -40,7 +39,5 @@ public:
     void do_reset(bool value);
 };
 } // namespace quic
-
-extern "C" void module_register();
 
 #endif // SA8775P_H

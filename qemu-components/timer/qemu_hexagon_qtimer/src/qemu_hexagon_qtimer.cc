@@ -7,5 +7,6 @@
 #include <systemc>
 
 #include <qemu_hexagon_qtimer.h>
+#include <module_factory_registry.h>
 
-void module_register() { GSC_MODULE_REGISTER_C(qemu_hexagon_qtimer, sc_core::sc_object*); }
+QBOX_MODULE_EXPOSE(qemu_hexagon_qtimer, sc_core::sc_object*)

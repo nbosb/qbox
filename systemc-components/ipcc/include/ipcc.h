@@ -12,7 +12,6 @@
 #include <cci_configuration>
 #include <tlm>
 #include <tlm_utils/simple_target_socket.h>
-#include <module_factory_registery.h>
 
 #include <scp/report.h>
 #include <tlm_sockets_buswidth.h>
@@ -507,5 +506,3 @@ public:
 
     ~ipcc() {}
 };
-
-extern "C" void module_register();

@@ -7,7 +7,8 @@
 #include <systemc>
 
 #include <loader.h>
+#include <module_factory_registry.h>
 
 typedef gs::loader<> loader;
 
-void module_register() { GSC_MODULE_REGISTER_C(loader); }
+QBOX_MODULE_EXPOSE(loader)

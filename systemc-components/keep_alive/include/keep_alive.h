@@ -14,7 +14,6 @@
 #include <systemc>
 #include <async_event.h>
 #include <scp/report.h>
-#include <module_factory_registery.h>
 
 class keep_alive : public sc_core::sc_module
 {
@@ -30,7 +29,5 @@ public:
     }
     ~keep_alive() {}
 };
-
-extern "C" void module_register();
 
 #endif

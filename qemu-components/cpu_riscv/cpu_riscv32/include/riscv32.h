@@ -14,7 +14,6 @@
 #include <libqemu-cxx/target/riscv.h>
 
 #include <libgssync.h>
-#include <module_factory_registery.h>
 
 #include <cpu.h>
 #include <ports/qemu-target-signal-socket.h>
@@ -169,5 +168,3 @@ public:
     // Constructor for test framework compatibility (uses hartid=0 by default)
     cpu_riscv32(const sc_core::sc_module_name& n, QemuInstance& inst): QemuCpuRiscv32(n, inst, "rv32", 0) {}
 };
-
-extern "C" void module_register();

@@ -12,7 +12,6 @@
 #include <fstream>
 #include <systemc>
 #include <tlm>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 
 namespace gs {
@@ -100,4 +99,3 @@ public:
     pll(sc_core::sc_module_name name): socket("socket") { socket.register_b_transport(this, &pll::b_transport); }
 };
 } // namespace gs
-extern "C" void module_register();

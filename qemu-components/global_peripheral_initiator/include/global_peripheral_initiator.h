@@ -12,7 +12,6 @@
 #include <ports/initiator.h>
 #include <device.h>
 #include <qemu-instance.h>
-#include <module_factory_registery.h>
 
 class global_peripheral_initiator : public QemuInitiatorIface, public sc_core::sc_module
 {
@@ -46,5 +45,4 @@ private:
     QemuDevice& m_owner;
 };
 
-extern "C" void module_register();
 #endif //_LIBQBOX_COMPONENTS_GOLBAL_PERIPHERAL_INITIATOR_H

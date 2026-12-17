@@ -13,7 +13,6 @@
 #include <scp/helpers.h>
 #include <tlm_utils/simple_initiator_socket.h>
 #include <tlm_utils/simple_target_socket.h>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 
 namespace gs {
@@ -91,7 +90,5 @@ public:
     cci::cci_param<uint32_t> p_tlm_ports_num;
 };
 } // namespace gs
-
-extern "C" void module_register();
 
 #endif

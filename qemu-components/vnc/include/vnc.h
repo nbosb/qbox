@@ -16,7 +16,6 @@
 #include <sstream>
 
 #include <cci_configuration>
-#include <module_factory_registery.h>
 
 #include <qemu-instance.h>
 #include <device.h>
@@ -100,7 +99,5 @@ private:
      */
     std::string get_display_device_opt(char append_suffix = '\0');
 };
-
-extern "C" void module_register();
 
 #endif // _LIBQBOX_COMPONENTS_VNC_H

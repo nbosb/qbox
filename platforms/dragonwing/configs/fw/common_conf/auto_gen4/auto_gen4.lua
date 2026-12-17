@@ -244,6 +244,7 @@ platform = {
 
     tbu_0 = {
         moduletype = "smmu500_tbu",
+        dylib_path = "smmu500",
         args = {"&platform.smmu_0"},
         topology_id=0x21C0,
         upstream_socket = {bind = "&hex_plugin.nsp0_ss_to_tbu_initiator_socket"},
@@ -252,6 +253,7 @@ platform = {
 
     tbu_1 = {
        moduletype = "smmu500_tbu",
+       dylib_path = "smmu500",
        args = {"&platform.smmu_0"},
        topology_id=0x29C0,
        upstream_socket = {bind = "&hex_plugin.nsp1_ss_to_tbu_initiator_socket"},
@@ -260,6 +262,7 @@ platform = {
 
     tbu_2 = {
         moduletype = "smmu500_tbu",
+        dylib_path = "smmu500",
         args = {"&platform.smmu_0"},
         topology_id=0x3000,
         upstream_socket = {bind = "&hex_plugin.adsp_ss_to_tbu_initiator_socket"},

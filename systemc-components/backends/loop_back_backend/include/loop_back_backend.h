@@ -17,7 +17,6 @@
 #include <tlm_utils/simple_target_socket.h>
 #include <uutils.h>
 #include <ports/biflow-socket.h>
-#include <module_factory_registery.h>
 
 #include <scp/report.h>
 class loop_back_backend : public sc_core::sc_module
@@ -51,5 +50,4 @@ public:
 
     ~loop_back_backend() {}
 };
-extern "C" void module_register();
 #endif

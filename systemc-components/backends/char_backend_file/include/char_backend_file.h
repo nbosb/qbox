@@ -19,7 +19,6 @@
 #include <async_event.h>
 #include <uutils.h>
 #include <ports/biflow-socket.h>
-#include <module_factory_registery.h>
 
 #include <queue>
 #include <stdlib.h>
@@ -122,6 +121,4 @@ public:
         }
     }
 };
-// GSC_MODULE_REGISTER(char_backend_file);
-extern "C" void module_register();
 #endif

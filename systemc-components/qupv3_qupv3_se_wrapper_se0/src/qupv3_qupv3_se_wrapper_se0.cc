@@ -20,6 +20,8 @@ INCBIN(ZipArchive_qupv3_qupv3_se_wrapper_se0_, __FILE__ "_config.zip");
 #include "qupv3_qupv3_se_wrapper_se0_uart.h"
 #include "qupv3_qupv3_se_wrapper_se0_spi.h"
 #include "qupv3_qupv3_se_wrapper_se0_i2c.h"
+#include <module_factory_registry.h>
+
 namespace quic {
 
 qupv3_qupv3_se_wrapper_se0::qupv3_qupv3_se_wrapper_se0(sc_core::sc_module_name _name)
@@ -233,9 +235,6 @@ typedef quic::qupv3_qupv3_se_wrapper_se0_i2c qupv3_qupv3_se_wrapper_se0_i2c;
 typedef quic::qupv3_qupv3_se_wrapper_se0_uart qupv3_qupv3_se_wrapper_se0_uart;
 typedef quic::qupv3_qupv3_se_wrapper_se0_spi qupv3_qupv3_se_wrapper_se0_spi;
 
-void module_register()
-{
-    GSC_MODULE_REGISTER_C(qupv3_qupv3_se_wrapper_se0_uart);
-    GSC_MODULE_REGISTER_C(qupv3_qupv3_se_wrapper_se0_spi);
-    GSC_MODULE_REGISTER_C(qupv3_qupv3_se_wrapper_se0_i2c);
-}
+QBOX_MODULE_EXPOSE(qupv3_qupv3_se_wrapper_se0_uart)
+QBOX_MODULE_EXPOSE(qupv3_qupv3_se_wrapper_se0_spi)
+QBOX_MODULE_EXPOSE(qupv3_qupv3_se_wrapper_se0_i2c)

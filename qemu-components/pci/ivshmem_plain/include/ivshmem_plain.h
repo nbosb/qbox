@@ -13,8 +13,6 @@
 #include <libgssync.h>
 #include <qemu-instance.h>
 
-#include <module_factory_registery.h>
-
 #include <qemu_gpex.h>
 #include <unistd.h>
 
@@ -57,7 +55,5 @@ public:
         unlink(p_shm_path.get_value().c_str());
     }
 };
-
-extern "C" void module_register();
 
 #endif

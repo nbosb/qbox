@@ -12,8 +12,6 @@
 
 #include <cci_configuration>
 
-#include <module_factory_registery.h>
-
 #include <libqemu-cxx/target/aarch64.h>
 
 #include <arm.h>
@@ -139,5 +137,3 @@ public:
         irq_timer_sec_out.init(m_dev, 3);
     }
 };
-
-extern "C" void module_register();

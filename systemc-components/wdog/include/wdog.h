@@ -13,7 +13,6 @@
 #include <fstream>
 #include <systemc>
 #include <tlm>
-#include <module_factory_registery.h>
 #include <tlm_sockets_buswidth.h>
 
 namespace gs {
@@ -59,4 +58,3 @@ public:
     }
 };
 } // namespace gs
-extern "C" void module_register();

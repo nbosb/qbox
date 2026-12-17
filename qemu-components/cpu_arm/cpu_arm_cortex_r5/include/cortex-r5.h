@@ -12,8 +12,6 @@
 
 #include <cci_configuration>
 
-#include <module_factory_registery.h>
-
 #include <libqemu-cxx/target/aarch64.h>
 
 #include <arm.h>
@@ -48,5 +46,3 @@ public:
         cpu.set_prop_bool("reset-hivecs", true);
     }
 };
-
-extern "C" void module_register();

@@ -8,8 +8,6 @@
 #ifndef _LIBQBOX_COMPONENTS_VIRTIO_GPU_PCI_H
 #define _LIBQBOX_COMPONENTS_VIRTIO_GPU_PCI_H
 
-#include <module_factory_registery.h>
-
 #include <virtio_gpu.h>
 
 class virtio_gpu_pci : public QemuVirtioGpu
@@ -28,5 +26,4 @@ public:
     }
 };
 
-extern "C" void module_register();
 #endif

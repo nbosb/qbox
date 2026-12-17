@@ -19,7 +19,6 @@
 #include <tlm_utils/simple_initiator_socket.h>
 #include <tlm_utils/simple_target_socket.h>
 
-#include <dynlib_loader.h>
 #include <scp/report.h>
 #include <scp/helpers.h>
 
@@ -32,7 +31,6 @@
 #include <ports/initiator-signal-socket.h>
 #include <ports/biflow-socket.h>
 #include <ports/bindable.h>
-#include <module_factory_registery.h>
 #include <transaction_forwarder_if.h>
 #include <tlm_sockets_buswidth.h>
 #include <algorithm>
@@ -47,16 +45,6 @@ class ContainerBase : public virtual sc_core::sc_module,
                       public transaction_forwarder_if<CONTAINER>,
                       public container_module
 {
-    /**
-     * @brief construct a module using the pre-register CCI functor, with typed arguments from a CCI
-     * value list. The functor is expected to call new.
-     *
-     * @param moduletype The name of the type of module to be constructed
-     * @param name The name to be given to this instance of the module
-     * @param args The CCI list of arguments passed to the constructor (which will be type punned)
-     * @return sc_core::sc_module* The module constructed.
-     */
-
 private:
     // Performance optimization caches (lazy initialization)
     mutable std::map<std::string, cci::cci_value_list> m_module_args_cache;
@@ -75,31 +63,7 @@ private:
 public:
     SCP_LOGGER(());
 
-    sc_core::sc_module* construct_module(std::string moduletype, sc_core::sc_module_name name, cci::cci_value_list args)
-    {
-        gs::cci_constructor_vl m_fac;
-        cci::cci_value v = cci::cci_value::from_json("\"" + moduletype + "\"");
-        if (!v.try_get<gs::cci_constructor_vl>(m_fac)) {
-            register_module_from_dylib(name);
-        }
-
-        if (v.try_get<gs::cci_constructor_vl>(m_fac)) {
-            /**
-             * (m_fac)(name, args) will return raw pointer of unmanaged dynamically allocated moduletype:
-             *  new moduletype(name, args)
-             */
-            sc_core::sc_module* mod = (m_fac)(name, args);
-            if (mod) {
-                m_constructedModules.emplace_back(mod);
-                return mod;
-            } else {
-                SC_REPORT_ERROR("ModuleFactory", ("Null module type: " + moduletype).c_str());
-            }
-        } else {
-            SC_REPORT_ERROR("ModuleFactory", ("Can't find module type: " + moduletype).c_str());
-        }
-        __builtin_unreachable();
-    }
+    sc_core::sc_module* construct_module(std::string moduletype, sc_core::sc_module_name name, cci::cci_value_list args);
 
     /**
      * @brief Helper to construct a module that takes no arguments.
@@ -387,25 +351,9 @@ public:
     }
 
 private:
-    bool is_container_config(const std::string& config_name)
-    {
-        if (m_broker.has_preset_value(config_name + ".dont_construct")) {
-            return dynamic_cast<container_module*>(sc_core::sc_find_object(config_name.c_str())) != nullptr;
-        }
+    bool is_container_config(const std::string& config_name);
+    std::string get_library_name(const std::string& config_name);
 
-        const cci::cci_value module_type = m_broker.get_preset_cci_value(config_name + ".moduletype");
-        if (!module_type.is_string()) {
-            return false;
-        }
-
-        const std::string factory_name = CCI_GS_MF_NAME + std::string(module_type.get_string());
-        // Dynamic factories must be registered before planning nested dependencies.
-        if (!m_broker.get_param_handle(factory_name).is_valid()) {
-            register_module_config_from_dylib(config_name);
-        }
-        cci::cci_param_typed_handle<gs::cci_constructor_vl> factory(m_broker.get_param_handle(factory_name));
-        return factory.is_valid() && (*factory).is_container();
-    }
 
 public:
     /**
@@ -945,41 +893,6 @@ public:
         return args;
     }
 
-    void register_module_from_dylib(sc_core::sc_module_name name)
-    {
-        register_module_config_from_dylib(std::string(sc_module::name()) + "." + std::string(name));
-    }
-
-private:
-    void register_module_config_from_dylib(const std::string& config_name)
-    {
-        std::string libname;
-        std::vector<std::string> lib_types = { ".moduletype", ".dylib_path" };
-
-        for (const auto& type : lib_types) {
-            const std::string base_name = config_name + type;
-            if (m_broker.has_preset_value(base_name)) {
-                libname = std::string(m_broker.get_preset_cci_value(base_name).get_string()) + "." +
-                          std::string(m_library_loader.get_lib_ext());
-            }
-        }
-
-        qemu::LibraryLoaderIface::LibraryIfacePtr libraryHandle = m_library_loader.load_library(libname);
-        if (!libraryHandle) {
-            SCP_FATAL(())("Failed to load library {}: {}", libname, m_library_loader.get_last_error());
-        }
-
-        m_dls.insert(libraryHandle);
-
-        void (*module_register)() = nullptr;
-        if (libraryHandle->symbol_exists("module_register")) {
-            module_register = reinterpret_cast<void (*)()>(libraryHandle->get_symbol("module_register"));
-            module_register();
-        } else {
-            SCP_WARN(()) << "module_register not found in library " << libname;
-        }
-    }
-
 public:
     void ModulesConstruct(void)
     {
@@ -1040,9 +953,6 @@ private:
     std::list<sc_core::sc_module*> m_allModules;
     std::list<std::shared_ptr<sc_core::sc_module>> m_constructedModules;
 
-    std::set<qemu::LibraryLoaderIface::LibraryIfacePtr> m_dls;
-    qemu::LibraryLoaderIface& m_library_loader = qemu::get_default_lib_loader();
-
 public:
     cci::cci_broker_handle m_broker;
     cci::cci_param<std::string> moduletype; // for consistency
@@ -1057,7 +967,6 @@ public:
     TargetSignalSocket<bool> container_self_reset;
     transaction_forwarder_if<PASS>* m_local_pass;
 
-    std::vector<cci::cci_param<gs::cci_constructor_vl>*> registered_mods;
     sc_core::sc_object* container_mod_arg;
 
     virtual ~ContainerBase()
@@ -1143,13 +1052,6 @@ public:
         }
 
         container_self_reset.register_value_changed_cb([this](bool value) { do_reset(value); });
-
-        auto mods = gs::ModuleFactory::GetAvailableModuleList();
-
-        while (mods->size()) {
-            registered_mods.push_back((mods->back())());
-            mods->pop_back();
-        }
 
         if (!m_defer_modules_construct) ModulesConstruct();
     }

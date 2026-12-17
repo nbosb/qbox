@@ -9,7 +9,6 @@
 #define _LIBQBOX_COMPONENTS_FW_CFG_H
 
 #include <cci_configuration>
-#include <module_factory_registery.h>
 #include <qemu-instance.h>
 #include <device.h>
 #include <ports/target.h>
@@ -115,7 +114,5 @@ public:
         }
     }
 };
-
-extern "C" void module_register();
 
 #endif

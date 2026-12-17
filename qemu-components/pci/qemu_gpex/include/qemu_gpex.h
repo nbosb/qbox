@@ -20,7 +20,6 @@
 #include <ports/initiator.h>
 #include <ports/qemu-initiator-signal-socket.h>
 #include <qemu-instance.h>
-#include <module_factory_registery.h>
 
 #include <cinttypes>
 
@@ -201,5 +200,4 @@ public:
     virtual void initiator_async_run(qemu::Cpu::AsyncJobFn job) override {}
 };
 
-extern "C" void module_register();
 #endif

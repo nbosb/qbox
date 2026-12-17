@@ -10,6 +10,7 @@
 #include <map>
 #include <set>
 #include <unordered_map>
+#include <module_factory_registry.h>
 
 namespace gs {
 
@@ -379,4 +380,4 @@ std::string container_builder::replace_all(std::string str, const std::string& f
 } // namespace gs
 
 typedef gs::container_builder container_builder;
-void module_register() { GSC_MODULE_REGISTER_C(container_builder); }
+QBOX_MODULE_EXPOSE(container_builder)

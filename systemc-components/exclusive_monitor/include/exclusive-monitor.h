@@ -19,7 +19,6 @@
 #include <tlm-extensions/exclusive-access.h>
 #include <tlm-extensions/pathid_extension.h>
 #include <tlm_sockets_buswidth.h>
-#include <module_factory_registery.h>
 
 /**
  * @class exclusive_monitor
@@ -387,7 +386,5 @@ public:
 
     virtual ~exclusive_monitor() {}
 };
-
-extern "C" void module_register();
 
 #endif

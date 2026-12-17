@@ -13,7 +13,6 @@
 #include <cci_configuration>
 
 #include <libqemu-cxx/target/riscv.h>
-#include <module_factory_registery.h>
 
 #include <ports/target.h>
 #include <ports/qemu-initiator-signal-socket.h>
@@ -93,5 +92,3 @@ public:
         SCP_INFO(SCMOD) << "Timer IRQ GPIO outputs ready for connection";
     }
 };
-
-extern "C" void module_register();

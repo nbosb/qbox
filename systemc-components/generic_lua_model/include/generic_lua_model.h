@@ -13,7 +13,6 @@
 #include <cci_configuration>
 #include <cciutils.h>
 #include <scp/report.h>
-#include <module_factory_registery.h>
 #include <ports/target-signal-socket.h>
 #include <ports/initiator-signal-socket.h>
 #include <gs_memory.h>
@@ -177,7 +176,5 @@ private:
     uint64_t m_base_addr;
 };
 } // namespace gs
-
-extern "C" void module_register();
 
 #endif

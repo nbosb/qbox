@@ -13,7 +13,6 @@
 #include <ports/biflow-socket.h>
 #include <device.h>
 #include <qemu-instance.h>
-#include <module_factory_registery.h>
 #ifdef _WIN32
 #include <winsock2.h>
 #include <afunix.h>
@@ -204,5 +203,4 @@ public:
     }
 };
 
-extern "C" void module_register();
 #endif //_LIBQBOX_COMPONENTS_QMP_H
